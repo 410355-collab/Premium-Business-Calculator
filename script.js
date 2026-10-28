@@ -119,6 +119,7 @@
     const KEY_HISTORY = 'bCalc_history';
     const KEY_RATES = 'bCalc_rates';
     const KEY_RATES_TIME = 'bCalc_rates_time';
+    const KEY_RATES_SOURCE = 'bCalc_rates_source';
     const KEY_TAX_RATES = 'bCalc_tax_rates';
     const KEY_THEME_COLOR = 'bCalc_theme_color';
     const KEY_LIGHT_MODE = 'bCalc_light_mode';
@@ -3465,12 +3466,7 @@
         updateTaxBadgeUI();
         syncRateInputsUI();
 
-        const savedTime = localStorage.getItem(KEY_RATES_TIME) || "";
-        const updatedLabel = I18N[currentLang].updatedPrefix;
-        if (savedTime) {
-            const displayTime = savedTime === "Custom" ? I18N[currentLang].customTag : savedTime;
-            document.getElementById('last-updated').textContent = `${updatedLabel}${displayTime}`;
-        }
+        updateRateFreshnessUI();
 
         renderHistory();
         updateDisplay();
@@ -3857,6 +3853,8 @@
         localStorage.removeItem(KEY_KEYBOARD_GRID_LANDSCAPE);
         syncKeyboardState();
         updateGridCols();
+        window.addEventListener('online', () => { updateRateFreshnessUI(); fetchRates(); });
+        window.addEventListener('offline', () => { updateRateFreshnessUI(); });
         renderMainKeyboard();
 
         baseRateCurrency = "USD";
@@ -4936,9 +4934,139 @@
                 isOutdated = true;
             }
         }
-        const displayTime = nowStr || (savedTime === "Custom" ? I18N[currentLang].customTag : (savedTime || ""));
-        lastUpdatedEl.textContent = `${I18N[currentLang].updatedPrefix}${displayTime}` + (isOutdated ? ' (>24h)' : '');
-        lastUpdatedEl.classList.toggle('outdated', isOutdated);
+        const isOffline = !navigator.onLine;
+        const offlineTag = (I18N[currentLang] && I18N[currentLang].offlineAccess) || "\u96E2\u7DDA\u5B58\u53D6";
+        let displayTime = nowStr || (savedTime === "Custom" ? I18N[currentLang].customTag : (savedTime || ""));
+        if (!displayTime && tsStr) {
+            try {
+                displayTime = new Date(parseInt(tsStr, 10)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            } catch (e) {}
+        }
+        if (isOffline) {
+            if (displayTime) {
+                lastUpdatedEl.textContent = `${offlineTag} (${I18N[currentLang].updatedPrefix}${displayTime})` + (isOutdated ? ' (>24h)' : '');
+            } else {
+                lastUpdatedEl.textContent = offlineTag + (isOutdated ? ' (>24h)' : '');
+            }
+        } else {
+            if (displayTime) {
+                lastUpdatedEl.textContent = `${I18N[currentLang].updatedPrefix}${displayTime}` + (isOutdated ? ' (>24h)' : '');
+            } else {
+                lastUpdatedEl.textContent = I18N[currentLang].btnRefresh || "REFRESH";
+            }
+        }
+        lastUpdatedEl.classList.toggle('outdated', isOutdated || isOffline);
+    }
+
+    /* ========================================================
+     * 多來源匯率備援機制 (Fallback Exchange Rates)
+     * ======================================================== */
+    async function fetchWithTimeout(url, ms = 5000) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), ms);
+        try {
+            const res = await fetch(url, { signal: controller.signal });
+            return res;
+        } finally {
+            clearTimeout(timeoutId);
+        }
+    }
+
+    function validateRates(r, requireFullSet = true) {
+        if (!r || typeof r !== 'object') return false;
+        const keys = Object.keys(r);
+        if (keys.length === 0) return false;
+        for (let i = 0; i < keys.length; i++) {
+            const val = r[keys[i]];
+            if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) {
+                return false;
+            }
+        }
+        if (requireFullSet) {
+            if (!('TWD' in r) || keys.length <= 100) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // 來源 A (主力)：open.er-api.com
+    async function fetchSourceA() {
+        const res = await fetchWithTimeout('https://open.er-api.com/v6/latest/USD', 5000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.result !== 'success' || !json.rates || typeof json.rates !== 'object') {
+            throw new Error('Invalid payload from Source A');
+        }
+        const standardRates = { ...json.rates };
+        standardRates['USD'] = 1;
+        if (!validateRates(standardRates, true)) {
+            throw new Error('Validation failed for Source A');
+        }
+        return { rates: standardRates, source: 'open.er-api', isPartial: false };
+    }
+
+    // 來源 B (備援1)：fawazahmed0 currency-api (主網址 + 備用網址)
+    async function fetchSourceB() {
+        const urls = [
+            'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',
+            'https://latest.currency-api.pages.dev/v1/currencies/usd.json'
+        ];
+        let lastError = null;
+        for (const url of urls) {
+            try {
+                const res = await fetchWithTimeout(url, 5000);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                if (!json || !json.usd || typeof json.usd !== 'object') {
+                    throw new Error('Invalid usd object in Source B');
+                }
+                const standardRates = { USD: 1 };
+                for (const [code, val] of Object.entries(json.usd)) {
+                    if (typeof code === 'string' && code.length > 0) {
+                        standardRates[code.toUpperCase()] = Number(val);
+                    }
+                }
+                standardRates['USD'] = 1;
+                if (!validateRates(standardRates, true)) {
+                    throw new Error('Validation failed for Source B');
+                }
+                return { rates: standardRates, source: 'fawazahmed0', isPartial: false };
+            } catch (err) {
+                lastError = err;
+                console.warn(`[ExchangeRate] Source B sub-URL failed (${url}):`, err && err.message ? err.message : err);
+            }
+        }
+        throw (lastError || new Error('Source B all mirrors failed'));
+    }
+
+    // 來源 C (備援2)：frankfurter.dev (約 30 種幣別，不含 USD 與 TWD，需補 USD 並與舊快取合併)
+    async function fetchSourceC(currentCachedRates) {
+        // 若本機沒有舊快取 (缺少 TWD 等必要全量幣別)，視為失敗不採用
+        if (!currentCachedRates || !currentCachedRates.TWD) {
+            throw new Error('Source C skipped: No existing cache with TWD');
+        }
+        const res = await fetchWithTimeout('https://api.frankfurter.dev/v1/latest?base=USD', 5000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json || !json.rates || typeof json.rates !== 'object') {
+            throw new Error('Invalid rates object in Source C');
+        }
+        const parsedRates = {};
+        for (const [code, val] of Object.entries(json.rates)) {
+            parsedRates[code.toUpperCase()] = Number(val);
+        }
+        parsedRates['USD'] = 1;
+        if (!validateRates(parsedRates, false)) {
+            throw new Error('Validation failed for Source C');
+        }
+        // 合併舊快取，不可整包覆蓋
+        const mergedRates = { ...(currentCachedRates || {}), ...parsedRates };
+        mergedRates['USD'] = 1;
+        if (!validateRates(mergedRates, false)) {
+            throw new Error('Merged rates validation failed for Source C');
+        }
+        return { rates: mergedRates, source: 'frankfurter-partial', isPartial: true };
     }
 
     const fetchRates = throttle(async function(isManual = false) {
@@ -4952,40 +5080,75 @@
         }
         
         const savedRates = localStorage.getItem(KEY_RATES);
-        if (savedRates) { rates = {...rates, ...JSON.parse(savedRates)}; calculateExchange(); syncRateInputsUI(); }
+        if (savedRates) {
+            try {
+                rates = { ...rates, ...JSON.parse(savedRates) };
+                calculateExchange();
+                syncRateInputsUI();
+            } catch (e) {}
+        }
         updateRateFreshnessUI();
 
+        let fetchSuccess = false;
         try {
             if (!navigator.onLine) {
                 throw new Error("No internet connection");
             }
-            const res = await fetch('https://open.er-api.com/v6/latest/USD');
-            if (res.ok) {
-                const data = await res.json();
-                rates = data.rates;
+
+            // 依序嘗試 A -> B -> C，前一個成功就停止
+            const sources = [
+                { name: 'open.er-api', fn: () => fetchSourceA() },
+                { name: 'fawazahmed0', fn: () => fetchSourceB() },
+                { name: 'frankfurter', fn: () => fetchSourceC(rates) }
+            ];
+
+            let successResult = null;
+            for (const src of sources) {
+                try {
+                    successResult = await src.fn();
+                    if (successResult && successResult.rates) {
+                        break;
+                    }
+                } catch (srcErr) {
+                    console.warn(`[ExchangeRate] Source '${src.name}' failed:`, srcErr && srcErr.message ? srcErr.message : srcErr);
+                }
+            }
+
+            if (!successResult || !successResult.rates) {
+                throw new Error("All exchange rate sources failed");
+            }
+
+            // 成功後處理
+            rates = successResult.rates;
+            localStorage.setItem(KEY_RATES, JSON.stringify(rates));
+            localStorage.setItem(KEY_RATES_SOURCE, successResult.source);
+
+            if (successResult.isPartial) {
+                // 來源 C (frankfurter-partial)：不更新時間戳記與時間字串，保留舊值以免過期警示 (>24h) 被誤清除
+                updateRateFreshnessUI();
+            } else {
+                // 來源 A 或 B (全量更新)：更新時間戳記與時間字串
                 const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                
-                localStorage.setItem(KEY_RATES, JSON.stringify(rates));
                 localStorage.setItem(KEY_RATES_TIME, nowStr);
                 localStorage.setItem(KEY_RATES_TIMESTAMP, Date.now().toString());
-                
                 updateRateFreshnessUI(nowStr);
-                calculateExchange();
-                syncRateInputsUI();
+            }
 
-                if (isManual && refreshBtn) {
-                    refreshBtn.textContent = "OK";
-                    refreshBtn.classList.add('success');
-                    setTimeout(() => {
-                        refreshBtn.textContent = I18N[currentLang].btnRefresh;
-                        refreshBtn.classList.remove('success');
-                        refreshBtn.style.pointerEvents = "auto";
-                    }, 1000);
-                }
-            } else {
-                throw new Error("Fetch failed");
+            calculateExchange();
+            syncRateInputsUI();
+            fetchSuccess = true;
+
+            if (isManual && refreshBtn) {
+                refreshBtn.textContent = "OK";
+                refreshBtn.classList.add('success');
+                setTimeout(() => {
+                    refreshBtn.textContent = I18N[currentLang].btnRefresh;
+                    refreshBtn.classList.remove('success');
+                    refreshBtn.style.pointerEvents = "auto";
+                }, 1000);
             }
         } catch (e) {
+            // 三個全部失敗：保留舊快取，不覆蓋 rates 與 localStorage
             updateRateFreshnessUI();
             if (isManual || !navigator.onLine) {
                 showToastMsg(I18N[currentLang].toastNoInternet);
@@ -5000,6 +5163,17 @@
                     refreshBtn.classList.remove('error');
                     refreshBtn.style.pointerEvents = "auto";
                 }, 1000);
+            }
+        } finally {
+            // 確保按鈕狀態一定會恢復（防呆超時保障）
+            if (isManual && refreshBtn && refreshBtn.style.pointerEvents === 'none') {
+                setTimeout(() => {
+                    if (refreshBtn.style.pointerEvents === 'none') {
+                        refreshBtn.textContent = I18N[currentLang].btnRefresh;
+                        refreshBtn.classList.remove('success', 'error');
+                        refreshBtn.style.pointerEvents = "auto";
+                    }
+                }, 1200);
             }
         }
     }, 2000);
@@ -5904,6 +6078,7 @@
             const updateBtn = document.getElementById('pwa-update-btn');
             if (updateBtn) {
                 const handleUpdate = () => {
+                    const banner = document.getElementById('pwa-update-banner'); if (banner) banner.classList.remove('show');
                     triggerVibration(false);
                     if (waitingServiceWorker) {
                         try {
@@ -7419,4 +7594,3 @@
         }
 
     }); // DOMContentLoaded
-

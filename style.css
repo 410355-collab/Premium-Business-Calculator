@@ -3164,7 +3164,7 @@
             font-size: 13px;
             color: var(--text-muted);
             font-family: 'Rajdhani', sans-serif;
-            text-align: right;
+            text-align: left;
             margin-top: 2px;
             transition: color 0.3s ease;
         }
@@ -7482,4 +7482,4 @@ body.light-mode .excel-choose-folder-btn {
     background: color-mix(in srgb, var(--accent-main) 20%, #ffffff);
 }
 
-
+

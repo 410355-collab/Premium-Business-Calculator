@@ -20,7 +20,8 @@
     const EXCLUDE_SYNC_KEYS = new Set([
         'bCalc_rates',
         'bCalc_rates_time',
-        'bCalc_rates_timestamp'
+        'bCalc_rates_timestamp',
+        'bCalc_rates_source'
     ]);
 
     // ===== 狀態 =====

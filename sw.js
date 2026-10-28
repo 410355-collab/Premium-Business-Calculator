@@ -1,4 +1,4 @@
-const CACHE_NAME = 'business-calc-v49';
+const CACHE_NAME = 'business-calc-v54';
 // 預快取核心靜態資源（確保初次離線使用不白屏）
 const ASSETS_TO_CACHE = [
   './',
@@ -34,8 +34,9 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// 安裝 Service Worker 並快取靜態資源（不自動 skipWaiting，交由前端橫幅提示使用者重整）
+// 安裝 Service Worker 並快取靜態資源（自動 skipWaiting 確保版本無縫切換，不再卡住）
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(ASSETS_TO_CACHE);
@@ -115,12 +116,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. 外部 API 請求 (匯率 API、定位等)：Network First 策略
+  // 3. 外部 API 請求 (匯率 API、定位等)：Network First，連網成功時快取（僅限 GET 與 200 OK），斷網時回退快取
   if (url.origin !== location.origin && !url.host.includes('fonts.googleapis.com') && !url.host.includes('fonts.gstatic.com')) {
     event.respondWith(
-      fetch(event.request).catch(() => {
-        return caches.match(event.request);
-      })
+      fetch(event.request)
+        .then((networkResponse) => {
+          // 只快取 GET 請求且 status 200 的有效回應，非 GET 或錯誤狀態不快取
+          if (event.request.method === 'GET' && networkResponse && networkResponse.status === 200) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => {
+          return caches.match(event.request);
+        })
     );
     return;
   }
