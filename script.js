@@ -6881,8 +6881,8 @@
                 // 4. 超親切人性化 Toast 提示與音效觸覺回饋
                 setTimeout(() => {
                     triggerVibration(false);
-                    const catEmoji = category === 'food' ? '🍜' : (category === 'shopping' ? '🛍️' : (category === 'transport' ? '🚗' : '🏷️'));
-                    showToastMsg(`🎙️ 助理已為您記帳：${itemName} ${catEmoji} $${amountVal}`);
+                    const catLabel = category === 'food' ? '食' : (category === 'shopping' ? '購物' : (category === 'transport' ? '行' : '其他'));
+                    showToastMsg(`已記帳：${itemName} · ${catLabel} $${amountVal}`);
                 }, 300);
 
                 // 5. 潔癖式清理 URL（移除 query string，避免使用者重新整理網頁時重複記帳）
@@ -7483,9 +7483,9 @@
                     if (typeof updateHistoryButtonUI === 'function') updateHistoryButtonUI();
                     if (typeof renderHistory === 'function') renderHistory();
 
-                    const catEmoji = selectedVoiceCategory === 'food' ? '🍜' : (selectedVoiceCategory === 'shopping' ? '🛍️' : (selectedVoiceCategory === 'transport' ? '🚗' : '🏷️'));
+                    const catLabel = selectedVoiceCategory === 'food' ? '食' : (selectedVoiceCategory === 'shopping' ? '購物' : (selectedVoiceCategory === 'transport' ? '行' : '其他'));
                     const timeHint = customVoiceDateLabel ? ` (${customVoiceDateLabel})` : '';
-                    showToastMsg(`🎙️ 已記帳：${finalItem} ${catEmoji} $${finalAmt}${timeHint}`);
+                    showToastMsg(`已記帳：${finalItem} · ${catLabel} $${finalAmt}${timeHint}`);
                     closeVoiceModal();
                 });
             }
