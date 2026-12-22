@@ -5387,7 +5387,7 @@
            - 適用情境：Android 上下分割畫面多工、折疊螢幕 1:1 或矮直向視窗
            - 佈局特點：按鍵切換為極致觸控矩形膠囊 (border-radius: 14px)，動態填滿空間，緊湊排列消除垂直溢出
            ========================================================================== */
-        @media (min-aspect-ratio: 9/11) and (max-aspect-ratio: 3/2) and (min-height: 561px) {
+        @media (min-aspect-ratio: 9/11) and (max-aspect-ratio: 3/2) {
             :root {
                 --capsule-height: 32px;
                 --capsule-padding-y: 3px;
