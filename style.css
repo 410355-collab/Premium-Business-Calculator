@@ -2,7 +2,7 @@
             color-scheme: dark;
             /* Font Variables */
             --font-tech: 'Orbitron', 'Noto Sans TC', sans-serif;
-            --font-business: 'Inter', 'Noto Sans TC', sans-serif;
+            --font-business: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Noto Sans TC', sans-serif;
             --font-cute: 'Fredoka', 'ZCOOL KuaiLe', cursive;
             --app-font: var(--font-business);
 
@@ -48,6 +48,35 @@
 
         body.font-business {
             --app-font: var(--font-business);
+        }
+
+        /* Refine business mode weights for a crisp, executive look */
+        body.font-business #display,
+        body.font-business .display-text,
+        body.font-business .main-display {
+            font-weight: 200 !important;
+            letter-spacing: -0.025em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        body.font-business #expression,
+        body.font-business .expression {
+            font-weight: 200 !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        body.font-business .btn,
+        body.font-business button.calc-btn,
+        body.font-business .key-btn,
+        body.font-business button {
+            font-weight: 300 !important;
+        }
+
+        body.font-business .operator,
+        body.font-business .btn-operator,
+        body.font-business .equal,
+        body.font-business .btn-equal {
+            font-weight: 400 !important;
         }
 
         body.font-cute {
@@ -7255,6 +7284,8 @@
     transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.6s;
     opacity: 1;
     visibility: visible;
+    contain: layout style paint;
+    will-change: opacity;
 }
 
 .splash-overlay.fade-out {
@@ -7268,12 +7299,12 @@
     inset: 0;
     pointer-events: none;
     background:
-        radial-gradient(circle at 50% 48%, rgba(0, 229, 255, .16), transparent 55%),
-        linear-gradient(rgba(0, 229, 255, .06) 1px, transparent 1px) 0 0/40px 40px,
-        linear-gradient(90deg, rgba(0, 229, 255, .06) 1px, transparent 1px) 0 0/40px 40px;
-    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 75%);
-    mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 75%);
+        radial-gradient(circle at 50% 48%, rgba(0, 229, 255, .14), transparent 55%),
+        linear-gradient(rgba(0, 229, 255, .04) 1px, transparent 1px) 0 0/40px 40px,
+        linear-gradient(90deg, rgba(0, 229, 255, .04) 1px, transparent 1px) 0 0/40px 40px;
     opacity: 0;
+    will-change: opacity;
+    transform: translateZ(0);
     animation: splashFadeIn 1s 0.1s forwards;
 }
 
@@ -7287,14 +7318,16 @@
     position: relative;
     width: min(62vmin, 320px);
     aspect-ratio: 1;
+    will-change: transform, opacity;
+    transform: translateZ(0);
 }
 
 .splash-stage svg {
     width: 100%;
     height: 100%;
     overflow: visible;
-    filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.35));
     animation: splashGlow 2.4s 3.2s ease-in-out infinite;
+    will-change: opacity;
 }
 
 .splash-line {
@@ -7354,8 +7387,9 @@
     top: 0;
     border-radius: 2px;
     background: linear-gradient(90deg, transparent, #00e5ff, transparent);
-    box-shadow: 0 0 18px 4px rgba(0, 229, 255, .35);
     opacity: 0;
+    will-change: transform, opacity;
+    transform: translateZ(0);
     animation: splashScan 1.2s 1.9s ease-in-out forwards;
 }
 
@@ -7383,15 +7417,15 @@
 }
 
 @keyframes splashScan {
-    0% { top: 2%; opacity: 0; }
+    0% { transform: translateY(6px); opacity: 0; }
     10% { opacity: 1; }
     90% { opacity: 1; }
-    100% { top: 96%; opacity: 0; }
+    100% { transform: translateY(calc(min(62vmin, 320px) - 12px)); opacity: 0; }
 }
 
 @keyframes splashGlow {
-    0%, 100% { filter: drop-shadow(0 0 6px rgba(0, 229, 255, .35)); }
-    50% { filter: drop-shadow(0 0 22px rgba(0, 229, 255, .75)); }
+    0%, 100% { opacity: 0.92; }
+    50% { opacity: 1; }
 }
 
 /* ─── 修正特定螢幕比例與低高度下貨幣下拉選單 (.dropdown-options) 被 .left-panel 截斷問題 ─── */
