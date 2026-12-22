@@ -2,7 +2,7 @@
             color-scheme: dark;
             /* Font Variables */
             --font-tech: 'Orbitron', 'Noto Sans TC', sans-serif;
-            --font-business: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Noto Sans TC', sans-serif;
+            --font-business: 'Manrope', -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif;
             --font-cute: 'Fredoka', 'ZCOOL KuaiLe', cursive;
             --app-font: var(--font-business);
 
