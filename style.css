@@ -6373,6 +6373,7 @@
 
             /* 高度 560px 以下保持標準正圓形按鍵，緊湊貼底排版 */
             .keyboard {
+                container-type: normal !important;
                 display: grid !important;
                 grid-template-columns: repeat(var(--grid-cols, 4), 1fr) !important;
                 grid-template-rows: repeat(var(--grid-rows, 5), 1fr) !important;
