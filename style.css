@@ -7328,6 +7328,7 @@
 .sp-op {
     transform-box: fill-box;
     transform-origin: center;
+    will-change: transform, opacity;
     animation: spPop .5s var(--d, 0s) cubic-bezier(.2, .9, .3, 1.2) both;
 }
 
