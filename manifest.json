@@ -5,13 +5,13 @@
   "categories": ["finance", "utilities", "productivity"],
   "icons": [
     {
-      "src": "app_icon.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "app_icon.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
