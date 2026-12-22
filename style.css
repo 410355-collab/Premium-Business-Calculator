@@ -5597,7 +5597,7 @@
 
             .result-display {
                 font-size: clamp(48px, 11vh, 88px) !important;
-                font-weight: 300 !important;
+                font-weight: 400 !important;
                 letter-spacing: -0.025em !important;
                 line-height: 1.08 !important;
                 padding-bottom: 4px !important;
@@ -5627,6 +5627,13 @@
                 align-items: center;
                 align-content: center;
                 width: fit-content;
+            }
+
+            body[data-bcalc-mode="research"] .keyboard,
+            body[data-bcalc-mode="research"] #graph-keyboard {
+                flex: 0.85;
+                width: 100%;
+                min-width: 320px;
             }
 
             .keyboard .key {
