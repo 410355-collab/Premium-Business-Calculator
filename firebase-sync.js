@@ -30,6 +30,9 @@
     let pendingSync = false;
     let pushTimer = null;
 
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+        return;
+    }
     if (typeof firebase === 'undefined') {
         console.warn('Firebase SDK is not loaded.');
         return;

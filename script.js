@@ -213,7 +213,7 @@
         'sqrt': { icon: 'sqrt', action: 'inputFunction', param: 'sqrt(', type: 'cyan', category: 'math', name: '√x' },
         'square': { customHTML: '<span class="key-text" style="font-size:42cqmin;">x²</span>', action: 'inputPower', param: '^2', type: 'cyan', category: 'math', name: 'x²' },
         'cube': { customHTML: '<span class="key-text" style="font-size:42cqmin;">x³</span>', action: 'inputPower', param: '^3', type: 'cyan', category: 'math', name: 'x³' },
-        'power': { customHTML: '<span class="key-text" style="font-size:42cqmin;">xʸ</span>', action: 'inputOperator', param: '^', type: 'operator', category: 'math', name: 'xʸ' },
+        'power': { customHTML: '<span class="key-text" style="font-size:42cqmin;">xʸ</span>', action: 'inputOperator', param: '^', type: 'cyan', category: 'math', name: 'xʸ' },
         'reciprocal': { customHTML: '<span class="key-text" style="font-size:36cqmin;">1/x</span>', action: 'inputReciprocal', type: 'cyan', category: 'math', name: '1/x' },
         'abs': { customHTML: '<span class="key-text" style="font-size:40cqmin;">|x|</span>', action: 'inputFunction', param: 'abs(', type: 'cyan', category: 'math', name: '|x|' },
         'pi': { customHTML: '<span class="key-text" style="font-size:50cqmin;">π</span>', action: 'inputConstant', param: 'π', type: 'cyan', category: 'math', name: 'π' },
@@ -224,6 +224,7 @@
         'tan': { customHTML: '<span class="key-text">tan</span>', action: 'inputFunction', param: 'tan(', type: 'cyan', category: 'math', name: 'tan' },
         'ln': { customHTML: '<span class="key-text">ln</span>', action: 'inputFunction', param: 'ln(', type: 'cyan', category: 'math', name: 'ln' },
         'log': { customHTML: '<span class="key-text">log</span>', action: 'inputFunction', param: 'log(', type: 'cyan', category: 'math', name: 'log' },
+        'log_base': { customHTML: '<span class="key-text">log<span style="font-size:0.6em;position:relative;top:0.28em;">□</span></span>', action: 'inputLogBase', type: 'cyan', category: 'math', name: 'logₐ(b)' },
 
         // 記憶體
         'mem_clear': { label: 'MC', action: 'memoryClear', type: 'accent-mem small-text', category: 'mem', name: 'MC' },
@@ -236,7 +237,16 @@
         'ans': { label: 'ANS', action: 'inputAns', type: 'cyan small-text', category: 'util', name: 'ANS' },
         'rand': { label: 'RND', action: 'inputRand', type: 'cyan small-text', category: 'util', name: 'RAND' },
         'copy_key': { icon: 'copy', action: 'copyResult', type: 'accent-util', category: 'util', name: 'Copy' },
-        'blank': { customHTML: '<span class="key-text" style="font-size:30cqmin;opacity:0.4;">⬚</span>', action: 'blank', type: 'blank', category: 'util', name: 'Blank' }
+        'blank': { customHTML: '<span class="key-text" style="font-size:30cqmin;opacity:0.4;">⬚</span>', action: 'blank', type: 'blank', category: 'util', name: 'Blank' },
+
+        // 旅遊模式專用鍵
+        'travel_to_twd': { label: '→TWD', action: 'travelToTwd', type: 'cyan small-text', category: 'biz', name: '→TWD' },
+        'travel_tip_10': { label: '+10%', action: 'travelTip10', type: 'cyan small-text', category: 'biz', name: '+10%' },
+        'travel_split_n': { label: '÷N', action: 'travelSplitN', type: 'cyan small-text', category: 'biz', name: '÷N' },
+
+        // 方程式研究模式專用鍵
+        'var_x': { label: 'x', action: 'inputVarX', type: 'cyan', category: 'math', name: 'x' },
+        'var_y': { label: 'y', action: 'inputVarY', type: 'cyan', category: 'math', name: 'y' }
     };
 
     const PRESET_DEFAULT_LAYOUTS = {
@@ -245,6 +255,16 @@
             'num_7', 'num_8', 'num_9', 'add', 'paren', 'sqrt',
             'num_4', 'num_5', 'num_6', 'double_zero', 'plus_minus', 'power',
             'num_1', 'num_2', 'num_3', 'num_0', 'dot', 'equal'
+        ],
+        '5x8': [
+            'sin', 'cos', 'tan', 'ln', 'log',
+            'square', 'power', 'sqrt', 'pi', 'euler',
+            'cube', 'reciprocal', 'abs', 'factorial', 'var_x',
+            'clear', 'backspace', 'percent', 'plus_minus', 'add',
+            'num_7', 'num_8', 'num_9', 'var_x', 'subtract',
+            'num_4', 'num_5', 'num_6', 'var_y', 'multiply',
+            'num_1', 'num_2', 'num_3', 'paren', 'divide',
+            'num_0', 'dot', 'double_zero', 'triple_zero', 'equal'
         ],
         '5x4': [
             'clear', 'backspace', 'percent', 'divide', 'multiply',
@@ -285,6 +305,7 @@
 
     const GRID_CONFIGS = {
         '6x4': { cols: 6, rows: 4, total: 24 },
+        '5x8': { cols: 5, rows: 8, total: 40 },
         '5x4': { cols: 5, rows: 4, total: 20 },
         '4x6': { cols: 4, rows: 6, total: 24 },
         '4x5': { cols: 4, rows: 5, total: 20 },
@@ -317,7 +338,13 @@
         const key = isLand ? KEY_KEYBOARD_LAYOUT_LANDSCAPE : KEY_KEYBOARD_LAYOUT;
         const saved = localStorage.getItem(key);
         if (saved) {
-            try { return JSON.parse(saved); } catch(e) {}
+            try {
+                const parsed = JSON.parse(saved);
+                if (grid === '5x8' && parsed.length < 40 && PRESET_DEFAULT_LAYOUTS['5x8']) {
+                    return [...PRESET_DEFAULT_LAYOUTS['5x8']];
+                }
+                return parsed;
+            } catch(e) {}
         }
         return [...(PRESET_DEFAULT_LAYOUTS[grid] || DEFAULT_KEYBOARD_LAYOUT)];
     }
@@ -500,7 +527,7 @@
 
     let decimals = localStorage.getItem(KEY_DECIMALS) !== null ? parseInt(localStorage.getItem(KEY_DECIMALS), 10) : 2;
     let isTaxExcluded = localStorage.getItem(KEY_TAX_EXCLUDED) === 'true';
-    let fontStyle = localStorage.getItem(KEY_FONT_STYLE) || 'tech';
+    let fontStyle = localStorage.getItem(KEY_FONT_STYLE) || 'business';
     let currentLang = localStorage.getItem(KEY_LANG) || 'en';
     let trigMode = localStorage.getItem(KEY_TRIG_MODE) || 'deg'; // 'deg' | 'rad'
     
@@ -786,9 +813,12 @@
         if (trigMode === 'deg') {
             prepared = prepared.replace(/\b(sin|cos|tan)\(/g, '__trigDeg_$1(');
         }
-        const sanitized = prepared.replace(/[^0-9\+\-\*\/\(\)\.%\^!a-zA-Z_]/g, '');
+        const sanitized = prepared.replace(/[^0-9\+\-\*\/\(\)\.%\^!,a-zA-Z_]/g, '');
         if (!sanitized) return math.bignumber(NaN);
-        const preprocessed = preprocessPercent(sanitized);
+        let preprocessed = preprocessPercent(sanitized);
+        // 支援 GeoGebra 語法 log(base, value) 與 log_a(b)：轉為 mathjs 的 log(value, base)
+        preprocessed = preprocessed.replace(/\blog\(([^,()]+),([^()]+)\)/g, 'log($2,$1)');
+        preprocessed = preprocessed.replace(/\blog_([0-9.]+)\(([^()]+)\)/g, 'log($2,$1)');
         const scope = {
             __trigDeg_sin: (x) => Math.sin(x * Math.PI / 180),
             __trigDeg_cos: (x) => Math.cos(x * Math.PI / 180),
@@ -810,10 +840,15 @@
 
     function updateTrigModeIndicator() {
         const el = document.getElementById('trig-mode-indicator');
-        if (!el) return;
-        el.textContent = trigMode === 'deg' ? 'DEG' : 'RAD';
-        el.classList.toggle('active', true);
-        el.classList.toggle('rad', trigMode === 'rad');
+        if (el) {
+            el.textContent = trigMode === 'deg' ? 'DEG' : 'RAD';
+            el.classList.toggle('active', true);
+            el.classList.toggle('rad', trigMode === 'rad');
+        }
+        document.querySelectorAll('.graph-angle-tag').forEach(tag => {
+            tag.textContent = trigMode === 'deg' ? 'DEG' : 'RAD';
+            tag.classList.toggle('rad', trigMode === 'rad');
+        });
         // 初始化時根據當前佈局決定是否顯示
         if (typeof currentKeyboardLayout !== 'undefined') {
             updateTrigModeIndicatorVisibility(currentKeyboardLayout);
@@ -886,6 +921,9 @@
     /* ─── Web Audio API 超短觸覺聲學脈衝 (針對 iOS Safari 不支援 navigator.vibrate 的完美跨平台觸覺解法) ─── */
     let _audioCtx = null;
     function getAudioContext() {
+        if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+            return null;
+        }
         if (!_audioCtx) {
             const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
             if (AudioCtxClass) {
@@ -1393,6 +1431,16 @@
 
         // B. 處理計算與 UI 邏輯
         requestAnimationFrame(() => {
+            const activeMode = (window.ModeManager && typeof window.ModeManager.getMode === 'function')
+                ? window.ModeManager.getMode()
+                : (document.body?.dataset?.bcalcMode || 'general');
+
+            if (activeMode === 'research' && window.GraphCalc && typeof window.GraphCalc.handleCalculatorKey === 'function') {
+                if (window.GraphCalc.handleCalculatorKey(funcName, param)) {
+                    return;
+                }
+            }
+
             let animType = 'none';
 
             if (funcName === 'inputNum') {
@@ -1477,7 +1525,7 @@
                     if (openCount > closeCount && !['+', '-', '×', '÷', '('].includes(lastChar)) {
                         currentInput += ")";
                     } else {
-                        if (/[0-9\)\%]/.test(lastChar)) {
+                        if (/[0-9\)\%]/.test(lastChar) && !/\blog_[0-9.]+$/.test(currentInput)) {
                             currentInput += "×(";
                         } else {
                             if (currentInput === "0") currentInput = "(";
@@ -1534,6 +1582,17 @@
                 if (isEvaluated) isEvaluated = false;
                 currentInput += "%";
                 if (cursorPos !== null) cursorPos = currentInput.length;
+                animType = 'append';
+            } else if (funcName === 'inputLogBase') {
+                if (isEvaluated || currentInput === "0") {
+                    currentInput = "log_()";
+                    isEvaluated = false;
+                } else {
+                    const lastChar = currentInput.slice(-1);
+                    if (/[0-9\)]/.test(lastChar)) currentInput += "×log_()";
+                    else currentInput += "log_()";
+                }
+                cursorPos = currentInput.length - 2;
                 animType = 'append';
             } else if (funcName === 'inputFunction') {
                 if (isEvaluated) {
@@ -1644,7 +1703,68 @@
                 showToastMsg(I18N[currentLang].toastResultCopied);
             } else if (funcName === 'blank') {
                 // Blank spacer key - does nothing
+            } else if (funcName === 'travelToTwd') {
+                try {
+                    const val = safeEvaluate(autoCloseParentheses(currentInput));
+                    if (math.isBigNumber(val) && val.isFinite()) {
+                        const fromRate = rates[currentFrom] || 1;
+                        const twdRate = rates['TWD'] || 1;
+                        const twdVal = math.multiply(math.divide(val, fromRate), twdRate);
+                        const origFormatted = formatNumber(val);
+                        if (currentTo !== 'TWD') {
+                            selectCurrency('to', 'TWD', flags['TWD']);
+                        }
+                        currentInput = resultToInputString(twdVal);
+                        isEvaluated = true;
+                        cursorPos = null;
+                        animType = 'append';
+                        if (DOM.formulaScreen) {
+                            DOM.formulaScreen.textContent = `${origFormatted} ${currentFrom} → TWD`;
+                        }
+                        const msgTpl = (I18N[currentLang] && I18N[currentLang].travelToTwdToast) || 'Converted to {amount} TWD';
+                        showToastMsg(`🇹🇼 ${msgTpl.replace('{amount}', formatNumber(twdVal))}`);
+                    }
+                } catch (e) {}
+            } else if (funcName === 'travelTip10') {
+                try {
+                    const val = safeEvaluate(autoCloseParentheses(currentInput));
+                    if (math.isBigNumber(val) && val.isFinite()) {
+                        const tipped = math.multiply(val, 1.1);
+                        const origFormatted = formatNumber(val);
+                        currentInput = resultToInputString(tipped);
+                        isEvaluated = true;
+                        cursorPos = null;
+                        animType = 'append';
+                        if (DOM.formulaScreen) {
+                            DOM.formulaScreen.textContent = `${origFormatted} + 10% =`;
+                        }
+                        showToastMsg((I18N[currentLang] && I18N[currentLang].travelTip10Toast) || '+10% Service Charge');
+                    }
+                } catch (e) {}
+            } else if (funcName === 'travelSplitN') {
+                openTravelSplitPopover();
+                return;
+            } else if (funcName === 'inputVarX' || funcName === 'inputVarY') {
+                const v = funcName === 'inputVarY' ? 'y' : 'x';
+                if (isEvaluated || currentInput === '0') {
+                    currentInput = v;
+                    isEvaluated = false;
+                } else {
+                    const lastChar = currentInput.slice(-1);
+                    if (/[0-9\)]/.test(lastChar)) currentInput += '×' + v;
+                    else currentInput += v;
+                }
+                cursorPos = null;
+                animType = 'append';
             } else if (funcName === 'evaluateExpr') {
+                if (activeMode === 'research' && /[xX]/.test(currentInput) && window.GraphCalc) {
+                    window.GraphCalc.plotExpression(currentInput);
+                    if (DOM.formulaScreen) {
+                        DOM.formulaScreen.textContent = `f(x) = ${currentInput}`;
+                    }
+                    showToastMsg(`📐 f(x) = ${currentInput}`);
+                    return;
+                }
                 /* 🔥 真·FLIP 動態像素感應超絲滑對調動畫 */
                 try {
                     currentInput = autoCloseParentheses(currentInput);
@@ -3471,6 +3591,9 @@
         renderHistory();
         updateDisplay();
         renderKeyPool(activePoolCategory);
+        if (window.ModeManager && typeof window.ModeManager.refreshLabels === 'function') {
+            window.ModeManager.refreshLabels();
+        }
 
         const displayContainer = document.getElementById('display-container');
         if (displayContainer) {
@@ -3702,13 +3825,21 @@
         }
     }
 
+    let customPickerCallback = null;
+    let customPickerOrigParent = null;
+    let customPickerOrigNext = null;
+
     function updateCustomPicker() {
         const rgb = hsvToRgb(curH, curS, curV);
         const hex = "#" + ((1 << 24) + (rgb.r << 16) + (rgb.g << 8) + rgb.b).toString(16).slice(1).toUpperCase();
         
         updateCustomPickerVisuals(hex, rgb.r, rgb.g, rgb.b);
-        applyThemeColor(hex);
-        syncCustomBtnVisuals(hex);
+        if (typeof customPickerCallback === 'function') {
+            customPickerCallback(hex);
+        } else {
+            applyThemeColor(hex);
+            syncCustomBtnVisuals(hex);
+        }
     }
 
     function syncPickerFromHex(hex) {
@@ -3750,10 +3881,68 @@
             curS = hsv.s;
             curV = hsv.v;
             updateCustomPickerVisuals(hex, r, g, b);
-            applyThemeColor(hex);
-            syncCustomBtnVisuals(hex);
+            if (typeof customPickerCallback === 'function') {
+                customPickerCallback(hex);
+            } else {
+                applyThemeColor(hex);
+                syncCustomBtnVisuals(hex);
+            }
         }
     }
+
+    function closeExternalColorPicker() {
+        const pop = document.getElementById('graph-color-popover');
+        const menu = document.getElementById('custom-color-menu');
+        if (pop) pop.classList.remove('show');
+        if (menu && customPickerOrigParent) {
+            menu.classList.remove('show');
+            if (customPickerOrigNext && customPickerOrigNext.parentNode === customPickerOrigParent) {
+                customPickerOrigParent.insertBefore(menu, customPickerOrigNext);
+            } else {
+                customPickerOrigParent.appendChild(menu);
+            }
+        }
+        customPickerCallback = null;
+    }
+
+    window.bCalcColorPicker = {
+        open(initialHex, anchorEl, onChange) {
+            const menu = document.getElementById('custom-color-menu');
+            if (!menu) return;
+            if (!customPickerOrigParent) {
+                customPickerOrigParent = menu.parentNode;
+                customPickerOrigNext = menu.nextSibling;
+            }
+            let pop = document.getElementById('graph-color-popover');
+            if (!pop) {
+                pop = document.createElement('div');
+                pop.id = 'graph-color-popover';
+                pop.className = 'graph-color-popover';
+                document.body.appendChild(pop);
+                window.addEventListener('pointerdown', (e) => {
+                    if (!pop.classList.contains('show')) return;
+                    if (!pop.contains(e.target) && !e.target.closest('.graph-fn-dot')) {
+                        closeExternalColorPicker();
+                    }
+                });
+            }
+            customPickerCallback = typeof onChange === 'function' ? onChange : null;
+            pop.appendChild(menu);
+            menu.classList.add('show');
+            pop.classList.add('show');
+
+            if (anchorEl && anchorEl.getBoundingClientRect) {
+                const r = anchorEl.getBoundingClientRect();
+                const popW = Math.min(320, window.innerWidth - 24);
+                const left = Math.max(12, Math.min(window.innerWidth - popW - 12, r.left));
+                const top = Math.min(window.innerHeight - 280, r.bottom + 8);
+                pop.style.left = `${Math.round(left)}px`;
+                pop.style.top = `${Math.max(12, Math.round(top))}px`;
+            }
+            syncPickerFromHex(initialHex || '#5E9FD6');
+        },
+        close: closeExternalColorPicker
+    };
 
     function applyLightMode(isLight) {
         const themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -3839,7 +4028,7 @@
         isTaxExcluded = false;
 
         setLanguage('en');
-        setFontStyle('tech');
+        setFontStyle('business');
 
         customTaxRates = {...DEFAULT_TAX_RATES};
         Object.keys(customTaxRates).forEach(k => {
@@ -3952,8 +4141,9 @@
             }
         }
 
-        if (currentKeyboardLayout.length > 24) {
-            currentKeyboardLayout = currentKeyboardLayout.slice(0, 24);
+        const maxAllowed = GRID_CONFIGS[gridKey].total || 40;
+        if (currentKeyboardLayout.length > maxAllowed) {
+            currentKeyboardLayout = currentKeyboardLayout.slice(0, maxAllowed);
         }
 
         saveKeyboardLayout(currentKeyboardLayout, activeEditOrientation);
@@ -4347,18 +4537,10 @@
                         keyEl.style.visibility = 'hidden';
                         keyEl.style.transform = 'translate3d(0, 0, 0)';
                     } else {
-                        // 其他按鍵根據起點 (sourceIndex) 與當前懸停目標 (hoverIdx) 實時推擠讓位
+                        // 僅將懸停目標按鍵 (hoverIdx) 移至起點 (sourceIndex) 做兩鍵互換預覽，其他按鍵不動
                         let targetSlot = i;
-                        if (hoverIdx >= 0 && hoverIdx !== sourceIndex) {
-                            if (sourceIndex < hoverIdx) {
-                                if (i > sourceIndex && i <= hoverIdx) {
-                                    targetSlot = i - 1; // 往前挪移一格補位
-                                }
-                            } else if (sourceIndex > hoverIdx) {
-                                if (i >= hoverIdx && i < sourceIndex) {
-                                    targetSlot = i + 1; // 往後挪移一格騰出空位
-                                }
-                            }
+                        if (hoverIdx >= 0 && hoverIdx !== sourceIndex && i === hoverIdx) {
+                            targetSlot = sourceIndex;
                         }
 
                         if (targetSlot !== i && targetSlot >= 0 && targetSlot < N) {
@@ -4712,8 +4894,8 @@
                     triggerVibration(false);
 
                     if (finalIndex !== sourceIndex) {
-                        const [movedItem] = currentKeyboardLayout.splice(sourceIndex, 1);
-                        currentKeyboardLayout.splice(finalIndex, 0, movedItem);
+                        [currentKeyboardLayout[sourceIndex], currentKeyboardLayout[finalIndex]] =
+                            [currentKeyboardLayout[finalIndex], currentKeyboardLayout[sourceIndex]];
                         saveKeyboardLayout(currentKeyboardLayout, activeEditOrientation);
                         pushUndoState();
                     }
@@ -4732,38 +4914,7 @@
                     floatingEl.style.transform = `translate3d(${destRect.left}px, ${destRect.top}px, 0) scale(1)`;
                     triggerVibration(false);
 
-                    const maxSlots = (GRID_CONFIGS[currentKeyboardGrid] || GRID_CONFIGS['4x5']).total;
-                    if (currentKeyboardLayout[currentHoverIndex] === 'blank') {
-                        currentKeyboardLayout[currentHoverIndex] = keyId;
-                    } else {
-                        // 尋找離 currentHoverIndex 最近的空白格
-                        let targetBlankIdx = -1;
-                        let minDistToBlank = Infinity;
-                        currentKeyboardLayout.forEach((kId, idx) => {
-                            if (kId === 'blank') {
-                                const dist = Math.abs(idx - currentHoverIndex);
-                                if (dist < minDistToBlank) {
-                                    minDistToBlank = dist;
-                                    targetBlankIdx = idx;
-                                }
-                            }
-                        });
-
-                        if (targetBlankIdx !== -1) {
-                            if (targetBlankIdx > currentHoverIndex) {
-                                currentKeyboardLayout.splice(currentHoverIndex, 0, keyId);
-                                currentKeyboardLayout.splice(targetBlankIdx + 1, 1);
-                            } else {
-                                currentKeyboardLayout.splice(targetBlankIdx, 1);
-                                currentKeyboardLayout.splice(currentHoverIndex, 0, keyId);
-                            }
-                        } else {
-                            currentKeyboardLayout.splice(currentHoverIndex, 0, keyId);
-                            if (currentKeyboardLayout.length > maxSlots) {
-                                currentKeyboardLayout.pop();
-                            }
-                        }
-                    }
+                    currentKeyboardLayout[currentHoverIndex] = keyId;
                     saveKeyboardLayout(currentKeyboardLayout, activeEditOrientation);
                     pushUndoState();
 
@@ -5245,12 +5396,12 @@
                 layout: ['clear', 'backspace', 'percent', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'tax_plus', 'num_0', 'dot', 'equal']
             },
             'travel': {
-                grid: '4x5',
-                layout: ['clear', 'backspace', 'percent', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'double_zero', 'num_0', 'dot', 'equal']
+                grid: '4x6',
+                layout: ['travel_to_twd', 'travel_tip_10', 'travel_split_n', 'percent', 'clear', 'backspace', 'paren', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'double_zero', 'num_0', 'dot', 'equal']
             },
             'math': {
-                grid: '4x6',
-                layout: ['sin', 'cos', 'tan', 'power', 'clear', 'backspace', 'percent', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'paren', 'num_0', 'dot', 'equal']
+                grid: '5x8',
+                layout: [...PRESET_DEFAULT_LAYOUTS['5x8']]
             }
         };
 
@@ -6129,6 +6280,9 @@
             if (el) el.value = customTaxRates[k];
         });
 
+        if (window.ModeManager && typeof window.ModeManager.getMode === 'function') {
+            switchSnapshotForMode(window.ModeManager.getMode());
+        }
         initEvents();
         syncExcelSettingsUI();
         updateMemoryIndicator();
@@ -6140,6 +6294,13 @@
                 toggleTrigMode();
             });
         }
+        document.querySelectorAll('.graph-angle-tag').forEach(tag => {
+            tag.style.cursor = 'pointer';
+            tag.addEventListener('click', () => {
+                triggerVibration(false);
+                toggleTrigMode();
+            });
+        });
         updateCategorySummaryVisibility();
         renderThemePalette();
         fetchRates();
@@ -6151,6 +6312,19 @@
         setTimeout(updateGliders, 80);
 
         detectLocationCurrency(isFirstTimeUser).then(() => {
+            const activeMode = (window.ModeManager && typeof window.ModeManager.getMode === 'function')
+                ? window.ModeManager.getMode()
+                : (document.body?.dataset?.bcalcMode || 'general');
+            if (activeMode === 'travel') {
+                if (currentFrom === currentTo) {
+                    if (currentTo === 'TWD') selectCurrency('from', 'JPY', flags['JPY']);
+                    else selectCurrency('to', 'TWD', flags['TWD']);
+                }
+                checkSameCurrency();
+                updateDisplay();
+                setCapsuleCollapsed(false, { animate: false });
+                return;
+            }
             checkSameCurrency();
             updateDisplay();
             const headerArea = document.getElementById('header-area');
@@ -7591,6 +7765,161 @@
             if (splashContent) {
                 setupSplashDismiss(splashContent);
             }
+        }
+
+        // ==========================================
+        // 情境模組整合 (Mode Integration & Travel Split ÷N)
+        // ==========================================
+        window.bCalcBridge = {
+            getCurrentLang: () => currentLang,
+            triggerVibration: (isStrong) => triggerVibration(isStrong),
+            showToastMsg: (msg) => showToastMsg(msg)
+        };
+
+        function openTravelSplitPopover() {
+            const backdrop = document.getElementById('travel-split-backdrop');
+            const input = document.getElementById('travel-split-input');
+            if (!backdrop) return;
+            if (input) input.value = '';
+            backdrop.classList.add('show');
+        }
+
+        function closeTravelSplitPopover() {
+            const backdrop = document.getElementById('travel-split-backdrop');
+            if (backdrop) backdrop.classList.remove('show');
+        }
+
+        function applyTravelSplit(n) {
+            const people = parseInt(n, 10);
+            if (!people || people < 1) return;
+            closeTravelSplitPopover();
+            try {
+                const val = safeEvaluate(autoCloseParentheses(currentInput));
+                if (math.isBigNumber(val) && val.isFinite()) {
+                    const perPerson = math.divide(val, people);
+                    const origFormatted = formatNumber(val);
+                    currentInput = resultToInputString(perPerson);
+                    isEvaluated = true;
+                    cursorPos = null;
+                    if (DOM.formulaScreen) {
+                        DOM.formulaScreen.textContent = `${origFormatted} ÷ ${people} =`;
+                    }
+                    updateDisplay('append');
+                    const tpl = (I18N[currentLang] && I18N[currentLang].travelSplitApplied) || '÷{n} per person';
+                    showToastMsg(`👥 ${tpl.replace('{n}', people)}`);
+                }
+            } catch (e) {}
+        }
+
+        const splitBackdrop = document.getElementById('travel-split-backdrop');
+        if (splitBackdrop) {
+            splitBackdrop.addEventListener('click', (e) => {
+                if (e.target === splitBackdrop) closeTravelSplitPopover();
+            });
+            splitBackdrop.querySelectorAll('.travel-split-chip[data-n]').forEach((chip) => {
+                chip.addEventListener('click', () => {
+                    triggerVibration();
+                    applyTravelSplit(chip.dataset.n);
+                });
+            });
+            document.getElementById('btn-travel-split-apply')?.addEventListener('click', () => {
+                const input = document.getElementById('travel-split-input');
+                if (input && input.value) {
+                    triggerVibration();
+                    applyTravelSplit(input.value);
+                }
+            });
+            document.getElementById('travel-split-input')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    triggerVibration();
+                    applyTravelSplit(e.target.value);
+                }
+            });
+        }
+
+        function switchSnapshotForMode(mode) {
+            const snapMap = { general: 'biz', travel: 'travel', research: 'math' };
+            const snapKey = snapMap[mode] || 'biz';
+            const orientation = isLandscapeMode() ? 'landscape' : 'portrait';
+            const SNAP_KEY = 'bCalc_keyboard_snapshots';
+            const DEFAULT_SNAPS = {
+                biz: {
+                    grid: '4x5',
+                    layout: ['clear', 'backspace', 'percent', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'tax_plus', 'num_0', 'dot', 'equal']
+                },
+                travel: {
+                    grid: '4x6',
+                    layout: ['travel_to_twd', 'travel_tip_10', 'travel_split_n', 'percent', 'clear', 'backspace', 'paren', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'double_zero', 'num_0', 'dot', 'equal']
+                },
+                math: {
+                    grid: '5x8',
+                    layout: [...PRESET_DEFAULT_LAYOUTS['5x8']]
+                }
+            };
+            try {
+                const snapshots = JSON.parse(localStorage.getItem(SNAP_KEY)) || {};
+                if (!snapshots[orientation]) snapshots[orientation] = {};
+                const currentSnap = snapshots[orientation].activeSnapshot || 'biz';
+                if (currentSnap !== snapKey) {
+                    autoSaveSnapshot(orientation);
+                    const updatedSnapshots = JSON.parse(localStorage.getItem(SNAP_KEY)) || {};
+                    if (!updatedSnapshots[orientation]) updatedSnapshots[orientation] = {};
+                    let targetConfig = updatedSnapshots[orientation][snapKey];
+                    if (!targetConfig || !targetConfig.grid || !Array.isArray(targetConfig.layout)) {
+                        targetConfig = DEFAULT_SNAPS[snapKey] || DEFAULT_SNAPS.biz;
+                    }
+                    updatedSnapshots[orientation].activeSnapshot = snapKey;
+                    updatedSnapshots[orientation][snapKey] = {
+                        grid: targetConfig.grid,
+                        layout: [...targetConfig.layout]
+                    };
+                    localStorage.setItem(SNAP_KEY, JSON.stringify(updatedSnapshots));
+
+                    currentKeyboardGrid = targetConfig.grid;
+                    currentKeyboardLayout = [...targetConfig.layout];
+                    const gridKey = (orientation === 'landscape') ? KEY_KEYBOARD_GRID_LANDSCAPE : KEY_KEYBOARD_GRID;
+                    const layoutKey = (orientation === 'landscape') ? KEY_KEYBOARD_LAYOUT_LANDSCAPE : KEY_KEYBOARD_LAYOUT;
+                    localStorage.setItem(gridKey, currentKeyboardGrid);
+                    localStorage.setItem(layoutKey, JSON.stringify(currentKeyboardLayout));
+
+                    activeEditOrientation = orientation;
+                    if (typeof updateGridCols === 'function') updateGridCols();
+                    if (typeof renderCustomKeyboard === 'function') renderCustomKeyboard();
+                    document.querySelectorAll('.snapshot-chip[data-snapshot]').forEach(c => {
+                        c.classList.toggle('active', c.dataset.snapshot === snapKey);
+                    });
+                }
+            } catch (e) {
+                console.warn('switchSnapshotForMode error:', e);
+            }
+        }
+
+        function syncUIForMode(mode, isInit = false) {
+            switchSnapshotForMode(mode);
+            if (mode === 'travel') {
+                if (currentFrom === currentTo) {
+                    if (currentTo === 'TWD') {
+                        selectCurrency('from', 'JPY', flags['JPY']);
+                    } else {
+                        selectCurrency('to', 'TWD', flags['TWD']);
+                    }
+                }
+                setCapsuleCollapsed(false, { animate: !isInit });
+            }
+            renderMainKeyboard();
+            if (mode === 'research' && window.GraphCalc && typeof window.GraphCalc.resize === 'function') {
+                requestAnimationFrame(() => window.GraphCalc.resize());
+            }
+        }
+
+        window.addEventListener('bCalc:modeChanged', (e) => {
+            const mode = e.detail?.mode || 'general';
+            syncUIForMode(mode, !!e.detail?.isInit);
+        });
+
+        // Apply initial mode on startup
+        if (window.ModeManager && typeof window.ModeManager.getMode === 'function') {
+            syncUIForMode(window.ModeManager.getMode(), true);
         }
 
     }); // DOMContentLoaded

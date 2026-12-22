@@ -1104,3 +1104,30 @@ body.light-mode .ai-apikey-input {
 @keyframes stage-sweep{0%{top:-80px}100%{top:100%}}
 @keyframes corner-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.82);opacity:.7}}
 @keyframes dots{0%{opacity:.2}50%{opacity:1}}
+/* ===== AI 收據掃描：功能優先的減光與可讀性覆寫 ===== */
+.ai-upload-zone.dragover, .ai-upload-zone:hover { box-shadow: none; }
+.ai-thought-box,
+.ai-thought-box.streaming,
+.ai-thought-box.collapsed,
+.ai-thought-box.collapsed:hover { box-shadow: none; }
+.ai-thought-box.streaming { border-color: rgba(41, 182, 246, 0.5); }
+.ai-apikey-input::placeholder { font-size: 12px; color: rgba(255,255,255,.4); letter-spacing: 0; }
+.ai-apikey-save-btn { font-size: 12px; padding: 8px 14px; letter-spacing: .02em; }
+.ai-key-clear-btn, .ai-key-status { font-size: 12px; }
+.ai-thumbs-header { font-size: 12px; }
+@keyframes scan-pulse { 0%,100% { box-shadow: 0 0 0 rgba(39,181,250,0); } 50% { box-shadow: 0 0 10px rgba(39,181,250,.35); } }
+
+/* 思路視窗收合後：標題垂直置中對齊 */
+.ai-thought-box.collapsed {
+    min-height: 0;
+    height: 40px;
+    max-height: 40px;
+    padding-top: 0;
+    padding-bottom: 0;
+    justify-content: center;
+    align-items: stretch;
+    overflow: hidden;
+}
+.ai-thought-box.collapsed .ai-thought-content { display: none; }
+.ai-thought-box.collapsed .ai-thought-header { align-items: center; line-height: 1; }
+.ai-thought-icon, .ai-thought-title, .ai-thought-pulse { display: inline-flex; align-items: center; }

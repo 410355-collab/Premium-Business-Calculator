@@ -1,4 +1,4 @@
-const CACHE_NAME = 'business-calc-v54';
+const CACHE_NAME = 'business-calc-v97';
 // 預快取核心靜態資源（確保初次離線使用不白屏）
 const ASSETS_TO_CACHE = [
   './',
@@ -7,6 +7,9 @@ const ASSETS_TO_CACHE = [
   './style.css',
   './ai-scan.css',
   './script.js',
+  './mode-manager.js',
+  './graph-calc.js',
+  './liquid-glass.js',
   './ai-scan.js',
   './i18n.js',
   './firebase-sync.js',

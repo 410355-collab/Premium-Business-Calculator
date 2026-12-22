@@ -14,7 +14,14 @@
     <link rel="icon" type="image/png" href="app_icon.png?v=20261018a">
     <link rel="apple-touch-icon" href="app_icon.png?v=20261018a">
 
-    <link rel="manifest" href="manifest.json">
+    <script>
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+            const manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            manifestLink.href = 'manifest.json';
+            document.head.appendChild(manifestLink);
+        }
+    </script>
     <meta name="theme-color" content="#0f1015">
 
     <title>Premium Business Calculator</title>
@@ -22,14 +29,52 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&amp;family=Inter:wght@600;800&amp;family=Noto+Sans+TC:wght@500;700;900&amp;family=Noto+Serif+TC:wght@600;900&amp;family=Orbitron:wght@500;700;900&amp;family=Rajdhani:wght@600;700&amp;family=ZCOOL+KuaiLe&amp;display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="./style.css?v=20261004b">
+    <link rel="stylesheet" href="./style.css?v=20261211e">
     <link rel="stylesheet" href="./ai-scan.css?v=20260928a">
     <style>
+        .key,
+        .key-text {
+            font-family: var(--app-font) !important;
+        }
+        .key[data-key-id="var_x"] .key-text,
+        .key[data-key-id="var_y"] .key-text {
+            font-style: normal !important;
+        }
         /* 移除切掉效果，採用 transform 讓文字 100% 完整且按比例縮放 */
+        body #main-keyboard .key[data-key-id="sin"] .key-text,
+        body #main-keyboard .key[data-key-id="cos"] .key-text,
+        body #main-keyboard .key[data-key-id="tan"] .key-text,
+        body #main-keyboard .key[data-key-id="log"] .key-text,
+        body #main-keyboard .key[data-key-id="ln"] .key-text,
+        body #main-keyboard .key[data-key-id="var_x"] .key-text,
+        body #main-keyboard .key[data-key-id="var_y"] .key-text,
         .key[data-key-id="sin"] .key-text,
         .key[data-key-id="cos"] .key-text,
         .key[data-key-id="tan"] .key-text,
-        .key[data-key-id="log"] .key-text,
+        .key[data-key-id="log"] .key-text {
+            font-size: 38cqmin !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.05em !important;
+            white-space: nowrap !important;
+            transform: none !important;
+        }
+        #main-keyboard .key[data-key-id="log_base"] .key-text,
+        .key[data-key-id="log_base"] .key-text {
+            font-size: 32cqmin !important;
+            letter-spacing: -0.05em !important;
+            white-space: nowrap !important;
+        }
+        .custom-keyboard-grid .key[data-key-id="log_base"] .key-text,
+        .pool-key-item .key[data-key-id="log_base"] .key-text {
+            font-size: 26cqmin !important;
+            letter-spacing: -0.05em !important;
+            white-space: nowrap !important;
+        }
+        .key[data-key-id="triple_zero"] .key-text {
+            font-size: 36cqmin !important;
+            letter-spacing: -0.04em !important;
+            white-space: nowrap !important;
+        }
         .custom-keyboard-grid .key[data-key-id="sin"] .key-text,
         .custom-keyboard-grid .key[data-key-id="cos"] .key-text,
         .custom-keyboard-grid .key[data-key-id="tan"] .key-text,
@@ -39,26 +84,37 @@
         .pool-key-item .key[data-key-id="tan"] .key-text,
         .pool-key-item .key[data-key-id="log"] .key-text {
             font-size: 55cqmin !important;
-            font-size: 55cqi !important;
             font-weight: 800 !important;
             letter-spacing: -0.05em !important;
             white-space: nowrap !important;
-            transform: scale(0.48) !important;
+            transform: scale(0.65) !important;
             transform-origin: center center !important;
         }
-        .key[data-key-id="ln"] .key-text,
+        .key[data-key-id="ln"] .key-text {
+            font-size: 42cqmin !important;
+            font-weight: 800 !important;
+            transform: none !important;
+        }
         .custom-keyboard-grid .key[data-key-id="ln"] .key-text,
         .pool-key-item .key[data-key-id="ln"] .key-text {
             font-size: 55cqmin !important;
-            font-size: 55cqi !important;
             font-weight: 800 !important;
             transform: scale(0.68) !important;
             transform-origin: center center !important;
         }
+        .keyboard-custom-wrapper[data-grid="5x8"] .custom-keyboard-grid {
+            gap: 2px !important;
+        }
+        .keyboard-custom-wrapper[data-grid="5x8"] .custom-keyboard-grid .key {
+            width: auto !important;
+            height: 100% !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+        }
     </style>
     <script>
         // 自動通知 SW 更新並一併強制套用
-        if ('serviceWorker' in navigator) {
+        if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
             navigator.serviceWorker.getRegistrations().then(function(registrations) {
                 for (var registration of registrations) {
                     registration.update();
@@ -69,6 +125,14 @@
 </head>
 
 <body class="font-tech">
+    <script>
+        try {
+            var _initMode = localStorage.getItem('bCalc_active_mode');
+            document.body.dataset.bcalcMode = (_initMode === 'general' || _initMode === 'travel' || _initMode === 'research') ? _initMode : 'general';
+        } catch (e) {
+            document.body.dataset.bcalcMode = 'general';
+        }
+    </script>
 
     <!-- 預載入啟動動畫 (Splash Screen Animation) -->
     <div id="splash-screen-container">
@@ -198,6 +262,56 @@
                             </svg>
                             <span class="voice-rec-dot"></span>
                         </div>
+                        <!-- 模組切換器（嵌入左側工具列，零額外垂直空間） -->
+                        <div class="mode-switcher-wrapper" id="mode-switcher-wrapper">
+                            <button type="button" class="mode-switcher-pill" id="mode-switcher-pill" aria-haspopup="listbox" aria-expanded="false">
+                                <span class="mode-pill-icon" id="mode-pill-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/></svg>
+                                </span>
+                                <span class="mode-pill-label" id="mode-pill-label" data-i18n="modeGeneralShort">一般</span>
+                                <span class="mode-pill-chevron" aria-hidden="true">
+                                    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                                </span>
+                            </button>
+                            <div class="mode-popover" id="mode-popover" role="listbox" aria-label="Calculator Mode">
+                                <button type="button" class="mode-popover-item active" data-mode="general" role="option" aria-selected="true">
+                                    <span class="mode-item-icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/></svg>
+                                    </span>
+                                    <span class="mode-item-text">
+                                        <span class="mode-item-title" data-i18n="modeGeneralName">一般商務</span>
+                                        <span class="mode-item-desc" data-i18n="modeGeneralDesc">稅率計算、語音記帳與帳本</span>
+                                    </span>
+                                    <span class="mode-item-check" aria-hidden="true">
+                                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="mode-popover-item" data-mode="travel" role="option" aria-selected="false">
+                                    <span class="mode-item-icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+                                    </span>
+                                    <span class="mode-item-text">
+                                        <span class="mode-item-title" data-i18n="modeTravelName">旅遊模式</span>
+                                        <span class="mode-item-desc" data-i18n="modeTravelDesc">即時匯率、AI掃描、分帳</span>
+                                    </span>
+                                    <span class="mode-item-check" aria-hidden="true">
+                                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="mode-popover-item" data-mode="research" role="option" aria-selected="false">
+                                    <span class="mode-item-icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15c2-6 4-6 6 0s4 6 6-3"/></svg>
+                                    </span>
+                                    <span class="mode-item-text">
+                                        <span class="mode-item-title" data-i18n="modeResearchName">方程式研究</span>
+                                        <span class="mode-item-desc" data-i18n="modeResearchDesc">函數繪圖與科學計算</span>
+                                    </span>
+                                    <span class="mode-item-check" aria-hidden="true">
+                                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     <div class="capsule-wrapper" id="capsule-wrapper">
                         <div class="capsule" id="top-capsule">
@@ -253,6 +367,35 @@
                 </div>
             </div>
 
+            <!-- 方程式研究模式：函數繪圖計算機視圖 -->
+            <div class="graph-calc-panel" id="graph-calc-panel">
+                <div class="graph-toolbar">
+                    <div class="graph-toolbar-left">
+                        <span class="graph-badge" data-i18n="graphTitle">函數繪圖</span>
+                        <span class="graph-angle-tag">RAD</span>
+                    </div>
+                    <div class="graph-toolbar-actions">
+                        <button type="button" class="graph-tool-btn" id="btn-graph-add-fn" data-i18n="graphAddFn">+ 新增函數</button>
+                        <button type="button" class="graph-tool-btn icon-only" id="btn-graph-zoom-out" title="Zoom Out" aria-label="Zoom Out">
+                            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3.5 8h9"/></svg>
+                        </button>
+                        <button type="button" class="graph-tool-btn icon-only" id="btn-graph-zoom-in" title="Zoom In" aria-label="Zoom In">
+                            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg>
+                        </button>
+                        <button type="button" class="graph-tool-btn icon-only" id="btn-graph-settings" title="視窗 / 分析 / 數表" aria-label="Graph Settings">
+                            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="5.5" cy="4.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="10.5" cy="8" r="1.4" fill="currentColor" stroke="none"/><circle cx="6.5" cy="11.5" r="1.4" fill="currentColor" stroke="none"/></svg>
+                        </button>
+                        <button type="button" class="graph-tool-btn" id="btn-graph-reset" data-i18n="graphResetView">重設視角</button>
+                    </div>
+                </div>
+                <div class="graph-fn-list" id="graph-fn-list"></div>
+                <div class="graph-sliders-list" id="graph-sliders-list"></div>
+                <div class="graph-canvas-wrap" id="graph-canvas-wrap">
+                    <canvas id="graph-canvas"></canvas>
+                    <div class="graph-trace-readout" id="graph-trace-readout"></div>
+                </div>
+            </div>
+
             <div class="display-container" id="display-container">
                 <div class="display-indicators">
                     <div class="mem-indicator" id="mem-indicator" title="Memory (M)">M</div>
@@ -277,6 +420,7 @@
         </div>
 
         <!-- 右欄 / 鍵盤面板（自適應） -->
+        <div class="graph-keyboard-wrap" id="graph-keyboard-wrap"></div>
         <div class="keyboard" id="main-keyboard">
             <button class="key cyan" data-action="clearAll" aria-label="Clear"><span class="key-text">C</span></button>
             <button class="key red-back" data-action="backspace" aria-label="Backspace">
@@ -426,6 +570,7 @@
             <div class="custom-top-toolbar">
                 <div class="option-selector grid-preset-selector compact-grid-selector">
                     <button class="selector-btn grid-preset-btn" data-grid="6x4">6×4</button>
+                    <button class="selector-btn grid-preset-btn" data-grid="5x8">5×8</button>
                     <button class="selector-btn grid-preset-btn" data-grid="5x4">5×4</button>
                     <button class="selector-btn grid-preset-btn" data-grid="4x6">4×6</button>
                     <button class="selector-btn grid-preset-btn active" data-grid="4x5">4×5</button>
@@ -1055,6 +1200,25 @@
             </div>
         </div>
 
+        <!-- 旅遊模式 AA 制分帳 (÷N) 懸浮選擇卡 -->
+        <div class="travel-split-backdrop" id="travel-split-backdrop">
+            <div class="travel-split-popover" id="travel-split-popover" role="dialog" aria-modal="true">
+                <div class="travel-split-title" data-i18n="travelSplitTitle">AA 制分帳 (÷N)</div>
+                <div class="travel-split-presets">
+                    <button type="button" class="travel-split-chip" data-n="2">÷ 2</button>
+                    <button type="button" class="travel-split-chip" data-n="3">÷ 3</button>
+                    <button type="button" class="travel-split-chip" data-n="4">÷ 4</button>
+                    <button type="button" class="travel-split-chip" data-n="5">÷ 5</button>
+                    <button type="button" class="travel-split-chip" data-n="6">÷ 6</button>
+                    <button type="button" class="travel-split-chip" data-n="8">÷ 8</button>
+                </div>
+                <div class="travel-split-custom-row">
+                    <input type="number" min="1" max="999" step="1" inputmode="numeric" id="travel-split-input" class="travel-split-input" data-i18n-placeholder="travelSplitCustomPlaceholder" placeholder="人數">
+                    <button type="button" class="travel-split-apply" id="btn-travel-split-apply" data-i18n="travelSplitApply">套用</button>
+                </div>
+            </div>
+        </div>
+
         <!-- PWA Update Notification Banner -->
         <div class="pwa-update-banner" id="pwa-update-banner">
             <span class="pwa-update-text" data-i18n="pwaUpdateMsg">✨ New version available</span>
@@ -1063,8 +1227,11 @@
     </div>
 
     <script src="./math.min.js"></script>
-    <script src="./i18n.js?v=20261023a"></script>
-    <script src="./script.js?v=20261023a"></script>
+    <script src="./i18n.js?v=20261113a"></script>
+    <script src="./mode-manager.js?v=20261210g"></script>
+    <script src="./graph-calc.js?v=20261211a"></script></script>
+    <script src="./liquid-glass.js?v=20261210m"></script>
+    <script src="./script.js?v=20261211a"></script></script>
     <script src="./ai-scan.js?v=20261023a"></script>
 
     <!-- Firebase Web SDK Compat (CDN) for Google Auth & Cloud Firestore -->
