@@ -43,7 +43,7 @@
 
         /* Dynamic Font Class Injection */
         body.font-tech {
-            --app-font: var(--font-business);
+            --app-font: var(--font-tech);
         }
 
         body.font-business {
