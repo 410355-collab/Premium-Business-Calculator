@@ -5582,23 +5582,25 @@
                 width: 100% !important;
                 justify-content: flex-end !important;
                 align-items: flex-end !important;
-                padding: 12px 24px 20px !important;
-                gap: 4px !important;
+                padding: 24px 36px 36px !important;
+                gap: 8px !important;
                 overflow: hidden !important;
                 position: relative !important;
             }
 
             .formula {
-                font-size: clamp(14px, 2.2vh, 18px) !important;
-                min-height: 20px !important;
+                font-size: clamp(16px, 2.6vh, 22px) !important;
+                min-height: 24px !important;
                 color: var(--text-muted) !important;
                 opacity: 1 !important;
             }
 
             .result-display {
-                font-size: clamp(36px, 7.5vh, 56px) !important;
-                line-height: 1.16 !important;
-                padding-bottom: 6px !important;
+                font-size: clamp(48px, 11vh, 88px) !important;
+                font-weight: 300 !important;
+                letter-spacing: -0.025em !important;
+                line-height: 1.08 !important;
+                padding-bottom: 4px !important;
                 color: var(--text-color) !important;
                 opacity: 1 !important;
             }
@@ -5615,11 +5617,12 @@
                 min-height: 0;
                 height: 100%;
                 max-height: 100%;
-                padding: 12px calc(env(safe-area-inset-right, 12px) + 12px) max(env(safe-area-inset-bottom, 0px), 8px) calc(env(safe-area-inset-left, 12px) + 12px);
-                gap: 10px;
+                padding: 24px 28px;
+                gap: 14px;
                 background: transparent;
-                grid-template-columns: repeat(var(--grid-cols, 4), 1fr);
-                grid-template-rows: repeat(var(--grid-rows, 5), 1fr);
+                grid-template-columns: repeat(var(--grid-cols, 4), minmax(0, 74px));
+                grid-template-rows: repeat(var(--grid-rows, 5), minmax(0, 74px));
+                justify-content: center;
                 justify-items: center;
                 align-items: center;
                 align-content: center;
@@ -5631,8 +5634,8 @@
                 border-radius: 50% !important;
                 width: 100% !important;
                 height: 100% !important;
-                max-width: 80px !important;
-                max-height: 80px !important;
+                max-width: 74px !important;
+                max-height: 74px !important;
                 min-width: 0 !important;
                 min-height: 0 !important;
                 place-self: center !important;
@@ -5643,13 +5646,18 @@
             .keyboard .key.cyan .key-text,
             .keyboard .key.operator .key-text,
             .keyboard .key.equal .key-text {
-                font-size: 60cqmin !important;
-                font-size: 60cqi !important;
+                font-size: 40cqmin !important;
+                font-weight: 400 !important;
+            }
+
+            .keyboard .key.operator .key-text,
+            .keyboard .key.equal .key-text {
+                font-weight: 500 !important;
             }
 
             .keyboard .key svg {
-                width: 60cqmin !important;
-                height: 60cqmin !important;
+                width: 38cqmin !important;
+                height: 38cqmin !important;
             }
 
             .setting-box {
