@@ -79,6 +79,25 @@
             font-weight: 400 !important;
         }
 
+        .lucide-icon {
+            width: 14px;
+            height: 14px;
+            display: inline-block;
+            vertical-align: -2px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .cat-emoji .lucide-icon {
+            width: 15px;
+            height: 15px;
+            vertical-align: middle;
+        }
+
         body.font-cute {
             --app-font: var(--font-cute);
         }
