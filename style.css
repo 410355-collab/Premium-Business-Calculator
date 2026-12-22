@@ -5387,7 +5387,7 @@
            - 適用情境：Android 上下分割畫面多工、折疊螢幕 1:1 或矮直向視窗
            - 佈局特點：按鍵切換為極致觸控矩形膠囊 (border-radius: 14px)，動態填滿空間，緊湊排列消除垂直溢出
            ========================================================================== */
-        @media (min-aspect-ratio: 9/11) and (max-aspect-ratio: 3/2) {
+        @media (min-aspect-ratio: 9/11) and (max-aspect-ratio: 1499/1000) {
             :root {
                 --capsule-height: 32px;
                 --capsule-padding-y: 3px;
@@ -6639,7 +6639,7 @@
         }
 
         /* --- 優化矮螢幕佈局 --- */
-        @media (max-height: 550px) and (min-aspect-ratio: 9/11) and (max-aspect-ratio: 3/2) {
+        @media (max-height: 550px) and (min-aspect-ratio: 9/11) and (max-aspect-ratio: 1499/1000) {
             .header-area {
                 padding-top: 4px !important;
             }
@@ -8736,7 +8736,7 @@ body.light-mode .graph-trace-readout {
 }
 
 /* 2. Square / Split-Screen Window */
-@media (min-aspect-ratio: 9/11) and (max-aspect-ratio: 3/2) {
+@media (min-aspect-ratio: 9/11) and (max-aspect-ratio: 1499/1000) {
     .mode-pill-row {
         height: 26px;
     }
@@ -8763,7 +8763,7 @@ body.light-mode .graph-trace-readout {
 }
 
 /* 2b. Square / Split-Screen Short-Height (e.g. 500x500) 6-Row Modes */
-@media (min-aspect-ratio: 9/11) and (max-aspect-ratio: 3/2) and (max-height: 560px) {
+@media (min-aspect-ratio: 9/11) and (max-aspect-ratio: 1499/1000) and (max-height: 560px) {
     body[data-bcalc-mode="travel"] .keyboard,
     body[data-bcalc-mode="research"] .keyboard {
         row-gap: 3px !important;
