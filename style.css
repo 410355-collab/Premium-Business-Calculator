@@ -5613,7 +5613,7 @@
             }
 
             .keyboard {
-                flex: 0 0 auto;
+                flex: 1;
                 min-height: 0;
                 height: 100%;
                 max-height: 100%;
@@ -5626,14 +5626,12 @@
                 justify-items: center;
                 align-items: center;
                 align-content: center;
-                width: fit-content;
+                width: 100%;
             }
 
-            body[data-bcalc-mode="research"] .keyboard,
-            body[data-bcalc-mode="research"] #graph-keyboard {
-                flex: 0.85;
-                width: 100%;
-                min-width: 320px;
+            body:not([data-bcalc-mode="research"]) .keyboard {
+                flex: 0 0 auto;
+                width: fit-content;
             }
 
             .keyboard .key {
