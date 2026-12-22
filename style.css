@@ -5544,7 +5544,7 @@
             }
 
             .left-panel {
-                flex: 1 1 auto;
+                flex: 1.1 1 0;
                 display: flex;
                 flex-direction: column;
                 border-left: var(--capsule-border);
