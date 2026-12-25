@@ -393,7 +393,7 @@
         }
 
         .capsule {
-            background: linear-gradient(180deg, rgba(28, 34, 52, 0.45) 0%, rgba(16, 20, 32, 0.55) 100%);
+            background: rgba(12, 12, 14, 0.56);
             -webkit-backdrop-filter: var(--lg-backdrop, blur(14px) saturate(190%));
             backdrop-filter: var(--lg-backdrop, blur(14px) saturate(190%));
             border-radius: 40px;
@@ -406,14 +406,10 @@
             min-width: 0;
             max-width: 100%;
             flex-shrink: 1;
-            /* 🍏 晶體邊框與流線光影 (Liquid Glass + GPU 最佳化) */
-            border: 0.5px solid rgba(255, 255, 255, 0.18);
+            border: 0.5px solid rgba(255, 255, 255, 0.10);
             box-shadow:
-                0 4px 12px rgba(0, 0, 0, 0.25),
-                0 10px 24px rgba(0, 0, 0, 0.35),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.35),
-                inset 0 -0.5px 0 rgba(255, 255, 255, 0.12),
-                inset 0 0 12px rgba(255, 255, 255, 0.08);
+                0 6px 20px rgba(0, 0, 0, 0.42),
+                inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
             white-space: nowrap;
             height: var(--capsule-height);
             transition:
@@ -460,18 +456,14 @@
             justify-content: center;
             box-sizing: border-box;
             line-height: 1;
-            background: linear-gradient(180deg, rgba(28, 34, 52, 0.45) 0%, rgba(16, 20, 32, 0.55) 100%);
+            background: rgba(12, 12, 14, 0.56);
             -webkit-backdrop-filter: blur(12px) saturate(190%);
             backdrop-filter: blur(12px) saturate(190%);
             border-radius: calc(var(--capsule-height) / 2);
-            /* 🍏 與設定選單完全相同的邊框與投影 */
-            border: 0.5px solid rgba(255, 255, 255, 0.18);
+            border: 0.5px solid rgba(255, 255, 255, 0.10);
             box-shadow:
-                0 4px 12px rgba(0, 0, 0, 0.25),
-                0 10px 24px rgba(0, 0, 0, 0.35),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.35),
-                inset 0 -0.5px 0 rgba(255, 255, 255, 0.12),
-                inset 0 0 10px rgba(255, 255, 255, 0.08);
+                0 6px 20px rgba(0, 0, 0, 0.42),
+                inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
             cursor: pointer;
             pointer-events: auto;
             gap: 3px !important;
@@ -676,13 +668,12 @@
             height: var(--capsule-btn-height);
             padding: 0 8px;
             border-radius: calc(var(--capsule-btn-height) / 2);
-            background: rgba(255, 255, 255, 0.08);
-            border: 0.5px solid rgba(255, 255, 255, 0.18);
+            background: radial-gradient(85% 65% at 50% 12%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 58%, transparent 100%), rgba(12, 12, 14, 0.45);
+            border: 0.5px solid rgba(255, 255, 255, 0.12);
             box-shadow:
-                0 2px 8px rgba(0, 0, 0, 0.25),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.35),
-                inset 0 -0.5px 0 rgba(255, 255, 255, 0.1),
-                inset 0 0 6px rgba(0, 0, 0, 0.25);
+                0 0 0 0.5px rgba(0, 0, 0, 0.45),
+                inset 0 0.75px 0 rgba(255, 255, 255, 0.22),
+                inset 0 -0.5px 0 rgba(255, 255, 255, 0.08);
             transition: var(--trans-smooth);
             overflow: hidden;
         }
@@ -772,19 +763,14 @@
             left: 50%;
             transform-origin: center top;
             transform: translate(-50%, 0) scale(0);
-            /* 🍏 Apple Liquid Glass 流體玻璃質感背景 (完全對齊設定選單 .setting-box) */
-            background: linear-gradient(180deg, rgba(28, 34, 52, 0.50) 0%, rgba(16, 20, 32, 0.58) 100%);
-            -webkit-backdrop-filter: blur(14px);
-            backdrop-filter: blur(14px);
+            background: rgba(10, 10, 12, 0.72);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            backdrop-filter: blur(18px) saturate(180%);
             border-radius: 22px;
-            /* 邊界微晶體高光 + 雙層立體深邃漫射陰影 (同 .setting-box) */
-            border: 0.5px solid rgba(255, 255, 255, 0.18);
+            border: 0.5px solid rgba(255, 255, 255, 0.10);
             box-shadow:
-                0 4px 14px rgba(0, 0, 0, 0.25),
-                0 16px 36px rgba(0, 0, 0, 0.45),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.4),
-                inset 0 -0.5px 0 rgba(255, 255, 255, 0.15),
-                inset 0 0 16px rgba(255, 255, 255, 0.08);
+                0 12px 32px rgba(0, 0, 0, 0.55),
+                inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
             z-index: 1000;
             min-width: 135px;
             padding: 8px 6px 12px 6px;
@@ -994,13 +980,12 @@
             padding: 0 8px;
             border-radius: calc(var(--capsule-btn-height) / 2);
             cursor: pointer;
-            background: rgba(255, 255, 255, 0.08);
-            border: 0.5px solid rgba(255, 255, 255, 0.18);
+            background: radial-gradient(85% 65% at 50% 12%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 58%, transparent 100%), rgba(12, 12, 14, 0.45);
+            border: 0.5px solid rgba(255, 255, 255, 0.12);
             box-shadow:
-                0 2px 8px rgba(0, 0, 0, 0.25),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.35),
-                inset 0 -0.5px 0 rgba(255, 255, 255, 0.1),
-                inset 0 0 6px rgba(0, 0, 0, 0.25);
+                0 0 0 0.5px rgba(0, 0, 0, 0.45),
+                inset 0 0.75px 0 rgba(255, 255, 255, 0.22),
+                inset 0 -0.5px 0 rgba(255, 255, 255, 0.08);
             color: var(--accent-main);
             display: flex;
             align-items: center;
@@ -1042,7 +1027,7 @@
         }
 
         .tax-badge.tax-excluded::after {
-            transform: translate(-50%, -50%) rotate(-20deg) scaleX(1);
+            display: none;
         }
 
         /* 顯示區域 */
@@ -1840,25 +1825,37 @@
             }
         }
 
-        /* ─── 🍏 2. 編輯模式按鈕「浮空立體感」與深層陰影 ─── */
+        /* ─── 🍏 2. 編輯模式按鈕：統一 Liquid Glass 質感與柔和對角微光 ─── */
+        @keyframes lgEditShimmer {
+            0% {
+                transform: translate3d(-120%, -120%, 0);
+                opacity: 0;
+            }
+            18% {
+                opacity: 1;
+            }
+            65% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translate3d(120%, 120%, 0);
+                opacity: 0;
+            }
+        }
+
         .jiggle-mode .key:not(.blank),
         .custom-keyboard-grid .key:not(.blank) {
             position: relative;
             overflow: hidden;
-            border: 0.5px solid rgba(255, 255, 255, 0.32) !important;
-            /* 編輯模式立體懸浮暗色陰影（產生與底層網格的高度落差空間感） */
+            border: none !important;
             box-shadow:
-                0 10px 28px rgba(0, 0, 0, 0.48),
-                0 3px 8px rgba(0, 0, 0, 0.28),
-                inset 0 0.5px 0.5px rgba(255, 255, 255, 0.4),
-                0 0 12px rgba(0, 229, 255, 0.15) !important;
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            animation: surfaceMatteGlossyDark 1.6s infinite cubic-bezier(0.22, 1, 0.36, 1),
-                iosJiggleTrack1 0.24s infinite ease-in-out !important;
+                0 0 0 0.75px rgba(0, 0, 0, 0.48),
+                0 8px 20px rgba(0, 0, 0, 0.34),
+                0 2px 8px rgba(0, 0, 0, 0.18) !important;
+            animation: iosJiggleTrack1 0.28s infinite ease-in-out !important;
             transform-origin: 50% 50%;
             transition: transform 0.28s var(--ios-spring-snappy), opacity 0.22s ease;
-            will-change: rotate, filter;
+            will-change: rotate;
             backface-visibility: hidden;
             contain: layout style;
         }
@@ -1866,47 +1863,48 @@
         /* 隨機軌道與多樣化 Transform-Origin 分發 (擺動重心錯開，告別原地齒輪旋轉感) */
         .custom-keyboard-grid .key.jiggle-track-1:not(.blank),
         .jiggle-mode .key.jiggle-track-1:not(.blank) {
-            animation: surfaceMatteGlossyDark 1.6s infinite cubic-bezier(0.22, 1, 0.36, 1),
-                iosJiggleTrack1 0.23s infinite ease-in-out !important;
+            animation: iosJiggleTrack1 0.27s infinite ease-in-out !important;
             transform-origin: 42% 58%;
         }
 
         .custom-keyboard-grid .key.jiggle-track-2:not(.blank),
         .jiggle-mode .key.jiggle-track-2:not(.blank) {
-            animation: surfaceMatteGlossyDark 1.6s infinite cubic-bezier(0.22, 1, 0.36, 1),
-                iosJiggleTrack2 0.27s infinite ease-in-out !important;
+            animation: iosJiggleTrack2 0.31s infinite ease-in-out !important;
             transform-origin: 58% 44%;
         }
 
         .custom-keyboard-grid .key.jiggle-track-3:not(.blank),
         .jiggle-mode .key.jiggle-track-3:not(.blank) {
-            animation: surfaceMatteGlossyDark 1.6s infinite cubic-bezier(0.22, 1, 0.36, 1),
-                iosJiggleTrack3 0.25s infinite ease-in-out !important;
+            animation: iosJiggleTrack3 0.29s infinite ease-in-out !important;
             transform-origin: 46% 46%;
         }
 
         .custom-keyboard-grid .key.jiggle-track-4:not(.blank),
         .jiggle-mode .key.jiggle-track-4:not(.blank) {
-            animation: surfaceMatteGlossyDark 1.6s infinite cubic-bezier(0.22, 1, 0.36, 1),
-                iosJiggleTrack4 0.29s infinite ease-in-out !important;
+            animation: iosJiggleTrack4 0.33s infinite ease-in-out !important;
             transform-origin: 54% 56%;
         }
 
-        /* 亮面鏡面反射層 (Gloss Specular Overlay - 左上方鏡面晶體微高光) */
+        /* 柔和對角掃光層 (取代原本刺眼青光閃爍) */
         .jiggle-mode .key:not(.blank)::after,
         .custom-keyboard-grid .key:not(.blank)::after {
             content: '';
             position: absolute;
-            inset: 0;
+            inset: -40%;
             border-radius: inherit;
             pointer-events: none;
             z-index: 1;
-            background: radial-gradient(circle at 26% 24%, rgba(255, 255, 255, 0.35) 0%, rgba(0, 229, 255, 0.12) 35%, rgba(255, 255, 255, 0) 70%);
-            animation: surfaceGlossLayerDark 1.6s infinite cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: opacity, box-shadow;
+            background: linear-gradient(
+                135deg,
+                transparent 38%,
+                rgba(255, 255, 255, 0.16) 50%,
+                transparent 62%
+            );
+            animation: lgEditShimmer 3.6s infinite cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
         }
 
-        /* 確保字體與圖標置於亮面反光層上方，清晰立體 */
+        /* 確保字體與圖標置於反光層上方，清晰立體 */
         .jiggle-mode .key .key-text,
         .jiggle-mode .key svg,
         .custom-keyboard-grid .key .key-text,
@@ -1917,18 +1915,20 @@
 
         body.light-mode .jiggle-mode .key:not(.blank),
         body.light-mode .custom-keyboard-grid .key:not(.blank) {
-            border: 0.5px solid rgba(15, 23, 42, 0.14) !important;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            animation: surfaceMatteGlossyLight 0.85s infinite ease-in-out,
-                iosJiggleTrack1 0.24s infinite ease-in-out !important;
+            border: none !important;
+            box-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+            animation: iosJiggleTrack1 0.28s infinite ease-in-out !important;
         }
 
         body.light-mode .jiggle-mode .key:not(.blank)::after,
         body.light-mode .custom-keyboard-grid .key:not(.blank)::after {
-            background: radial-gradient(circle at 26% 24%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.18) 32%, rgba(255, 255, 255, 0) 65%);
-            animation: surfaceGlossLayerLight 0.85s infinite ease-in-out;
+            background: linear-gradient(
+                135deg,
+                transparent 38%,
+                rgba(255, 255, 255, 0.45) 50%,
+                transparent 62%
+            );
+            animation: lgEditShimmer 3.6s infinite cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .custom-keyboard-grid .key.blank {
@@ -3384,23 +3384,17 @@
         }
 
         .refresh-btn {
-            background: var(--input-bg);
-            border: 0.5px solid rgba(255, 255, 255, 0.18);
+            background: rgba(12, 12, 14, 0.45);
+            border: none;
             color: var(--accent-main);
-            font-size: 13px;
-            padding: 5px 0;
-            border-radius: 12px;
+            font-size: 13.5px;
+            padding: 8px 16px;
+            border-radius: 999px;
             cursor: pointer;
             margin-left: 8px;
-            font-weight: bold;
-            width: 95px;
+            font-weight: 800;
+            min-width: 96px;
             text-align: center;
-            box-shadow:
-                0 2px 6px rgba(0, 0, 0, 0.25),
-                0 6px 14px rgba(0, 0, 0, 0.3),
-                inset 0 0.5px 0px rgba(255, 255, 255, 0.35),
-                inset 0 -0.5px 0 rgba(255, 255, 255, 0.1),
-                inset 0 0 6px rgba(0, 0, 0, 0.25);
             transition: background 0.3s, color 0.3s, transform 0.15s, box-shadow 0.15s;
             white-space: nowrap;
         }
@@ -3548,27 +3542,27 @@
         /* 歷史紀錄雙模式膠囊切換列 (記帳模式 vs 商務模式) */
         .history-mode-tabs {
             display: flex;
-            gap: 6px;
+            gap: 3px;
             margin-bottom: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            -webkit-backdrop-filter: var(--lg-backdrop, blur(12px) saturate(160%));
-            backdrop-filter: var(--lg-backdrop, blur(12px) saturate(160%));
-            padding: 4px;
-            border-radius: 16px;
-            border: 0.5px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.05);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            padding: 3px;
+            border-radius: 999px;
+            border: 0.5px solid rgba(255, 255, 255, 0.10);
         }
 
         .history-tab-btn {
             flex: 1;
-            padding: 9px 8px;
+            padding: 8px 10px;
             font-size: 13.5px;
-            font-weight: 700;
+            font-weight: 600;
             color: var(--text-muted);
             background: transparent;
-            border: none;
-            border-radius: 12px;
+            border: 0.5px solid transparent;
+            border-radius: 999px;
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -3576,34 +3570,35 @@
 
         .history-tab-btn:hover {
             color: var(--text-color);
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.04);
         }
 
-        .history-tab-btn.active {
-            color: #ffffff;
-            background: linear-gradient(135deg, color-mix(in srgb, var(--accent-main) 85%, transparent) 0%, color-mix(in srgb, var(--accent-main) 95%, #000) 100%);
-            box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-main) 35%, transparent), inset 0 0.5px 0 rgba(255, 255, 255, 0.5);
-            font-weight: 800;
-        }
-
+        .history-tab-btn.active,
         .history-tab-btn[data-mode="business"].active {
-            background: linear-gradient(135deg, color-mix(in srgb, var(--accent-main) 85%, transparent) 0%, color-mix(in srgb, var(--accent-main) 95%, #000) 100%);
-            box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-main) 35%, transparent), inset 0 0.5px 0 rgba(255, 255, 255, 0.5);
             color: #ffffff;
+            background: rgba(255, 255, 255, 0.13);
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow:
+                0 1px 4px rgba(0, 0, 0, 0.24),
+                inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+            font-weight: 700;
         }
 
         body.light-mode .history-mode-tabs {
-            background: rgba(0, 0, 0, 0.05);
-            border-color: rgba(0, 0, 0, 0.08);
+            background: rgba(15, 23, 42, 0.06);
+            border-color: rgba(15, 23, 42, 0.08);
         }
 
         body.light-mode .history-tab-btn {
-            color: #666;
+            color: rgba(15, 23, 42, 0.60);
         }
 
-        body.light-mode .history-tab-btn.active {
-            color: #fff;
-            background: var(--accent-main);
+        body.light-mode .history-tab-btn.active,
+        body.light-mode .history-tab-btn[data-mode="business"].active {
+            color: #0f172a;
+            background: #ffffff;
+            border-color: rgba(15, 23, 42, 0.06);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
         }
 
         /* 歷史紀錄摘要卡片 */
@@ -3957,8 +3952,13 @@
         }
 
         .history-btn-group .share-line-btn {
-            color: #29b6f6 !important;
-            border-color: rgba(41, 182, 246, 0.35) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.25) !important;
+        }
+
+        body.light-mode .history-btn-group .share-line-btn {
+            color: #0f172a !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
         }
 
         /* 寬度充裕時 (容器寬度 >= 460px)，自動展開排版 */
@@ -5516,8 +5516,8 @@
                 height: 90vh;
                 min-height: 0;
                 margin: auto;
-                flex-direction: row-reverse;
-                /* 數字鍵在左，顯示螢幕在右 */
+                flex-direction: row;
+                /* 顯示螢幕在左，數字鍵在右（右撇子平板友善） */
                 border-radius: 28px;
                 border: var(--capsule-border);
                 box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
@@ -5527,7 +5527,7 @@
                 flex: 1.1 1 0;
                 display: flex;
                 flex-direction: column;
-                border-left: var(--capsule-border);
+                border-right: var(--capsule-border);
                 background: rgba(0, 0, 0, 0.15);
                 position: relative;
                 min-height: 0;
@@ -6820,13 +6820,13 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 10px 14px;
-            border-radius: 16px;
-            background: linear-gradient(180deg, rgba(28, 34, 52, 0.6) 0%, rgba(14, 18, 28, 0.75) 100%);
-            border: 0.5px solid rgba(255, 255, 255, 0.18);
-            -webkit-backdrop-filter: blur(14px);
-            backdrop-filter: blur(14px);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), inset 0 0.5px 0 rgba(255, 255, 255, 0.35);
+            padding: 10px 20px;
+            border-radius: 38px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 0.5px solid rgba(255, 255, 255, 0.10);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            box-shadow: none;
             margin-bottom: 10px;
             flex-shrink: 0;
         }
@@ -6856,8 +6856,8 @@
 
         .summary-val {
             font-size: 18px;
-            font-weight: 900;
-            color: var(--accent-main);
+            font-weight: 800;
+            color: var(--text-color);
             letter-spacing: -0.2px;
         }
 
@@ -8010,6 +8010,40 @@ body[data-bcalc-mode="travel"] #btn-ai-scan {
 }
 
 @media (max-width: 520px) {
+    .mode-switcher-pill {
+        transition:
+            padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            gap 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.22s var(--ios-spring-snappy),
+            color 0.18s ease,
+            background 0.18s ease,
+            border-color 0.18s ease;
+    }
+
+    .mode-switcher-pill #mode-pill-label,
+    .mode-switcher-pill .mode-pill-chevron {
+        overflow: hidden;
+        max-width: 80px;
+        opacity: 1;
+        transition:
+            max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.24s ease,
+            transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mode-switcher-pill.is-compact {
+        padding: 0 7.5px;
+        gap: 0;
+    }
+
+    .mode-switcher-pill.is-compact #mode-pill-label,
+    .mode-switcher-pill.is-compact .mode-pill-chevron {
+        max-width: 0;
+        opacity: 0;
+        transform: scale(0.75);
+        pointer-events: none;
+    }
+
     body[data-bcalc-mode="travel"] .header-area {
         padding-left: 8px;
         padding-right: 8px;
@@ -8025,17 +8059,36 @@ body[data-bcalc-mode="travel"] #btn-ai-scan {
 
     body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #capsule-wrapper {
         position: absolute;
-        left: 40px;
-        right: 40px;
-        width: auto;
-        max-width: calc(100% - 80px);
-        z-index: 55;
+        grid-column: 1 / -1 !important;
+        grid-row: 1;
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+        transform: none;
+        width: calc(100% - 8px);
+        max-width: 390px;
+        z-index: 60;
         overflow: visible;
     }
 
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #capsule-wrapper .capsule {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #label-from,
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #label-to {
+        display: inline !important;
+        max-width: none !important;
+        overflow: visible !important;
+    }
+
     body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #btn-voice-rec,
-    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #mode-switcher-wrapper,
-    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #btn-ai-scan {
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #btn-ai-scan,
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #btn-settings,
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #settings-btn,
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #history-btn,
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #mode-switcher-wrapper {
         opacity: 0 !important;
         pointer-events: none !important;
     }
@@ -8718,10 +8771,10 @@ body.light-mode .graph-trace-readout {
 /* 0. Portrait 6-Row Modes (Prevent keyboard overlapping display/graph) */
 @media (max-aspect-ratio: 9/11) {
     body[data-bcalc-mode="travel"] .keyboard .key {
-        width: min(60px, 8.2dvh, calc((100vw - 40px) / var(--grid-cols, 4) - 8px)) !important;
-        height: min(60px, 8.2dvh, calc((100vw - 40px) / var(--grid-cols, 4) - 8px)) !important;
-        max-width: 60px !important;
-        max-height: 60px !important;
+        width: min(72px, 8.2dvh, calc((100vw - 40px) / var(--grid-cols, 4) - 8px)) !important;
+        height: min(72px, 8.2dvh, calc((100vw - 40px) / var(--grid-cols, 4) - 8px)) !important;
+        max-width: 72px !important;
+        max-height: 72px !important;
     }
 
     body[data-bcalc-mode="research"] .keyboard .key {
@@ -9264,17 +9317,17 @@ body.light-mode .graph-kb-tab-hi {
 }
 
 #graph-keyboard-wrap .graph-kb-key .key-text {
-    font-size: clamp(11px, calc(var(--gkb-size) * 0.72), 58px) !important;
+    font-size: clamp(14px, 52cqmin, 36px) !important;
     font-weight: 600;
     line-height: 1;
 }
 
 #graph-keyboard-wrap .graph-kb-key.gkb-duo .key-text {
-    font-size: clamp(10px, calc(var(--gkb-size) * 0.56), 44px) !important;
+    font-size: clamp(12px, 42cqmin, 28px) !important;
 }
 
 #graph-keyboard-wrap .graph-kb-key.gkb-multi .key-text {
-    font-size: clamp(9px, calc(var(--gkb-size) * 0.42), 32px) !important;
+    font-size: clamp(10px, 32cqmin, 22px) !important;
 }
 
 .graph-color-popover {
@@ -9690,4 +9743,83 @@ body.light-mode .alert-btn::before {
         rgba(255, 255, 255, 0.30) 328deg,
         rgba(255, 255, 255, 0.96) 360deg
     );
+}
+
+/* Wide Pill Buttons: Anchor specular rim highlights to top-left & bottom-right corners
+   (prevents centered conic-gradient from landing bright spots in the middle of long buttons) */
+.done-btn::before,
+.clear-btn::before,
+.share-btn::before,
+.refresh-btn::before,
+.modal-btn::before,
+.alert-btn::before {
+    background:
+        radial-gradient(64px 48px at 14px 10px, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(64px 48px at calc(100% - 14px) calc(100% - 10px), rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.16) 48%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 100%);
+}
+
+body.light-mode .done-btn::before,
+body.light-mode .clear-btn::before,
+body.light-mode .share-btn::before,
+body.light-mode .refresh-btn::before,
+body.light-mode .modal-btn::before,
+body.light-mode .alert-btn::before {
+    background:
+        radial-gradient(64px 48px at 14px 10px, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.32) 48%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(64px 48px at calc(100% - 14px) calc(100% - 10px), rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.26) 48%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.06) 0%, rgba(15, 23, 42, 0.08) 100%);
+}
+
+/* Currency Capsule Inner Buttons (.dropdown-trigger expanded & .tax-badge all states) Liquid Glass Rim */
+.header-area:not(.collapsed) .dropdown-trigger,
+.tax-badge {
+    position: relative;
+    border: none !important;
+    background: radial-gradient(
+        85% 65% at 50% 12%,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.025) 58%,
+        transparent 100%
+    ), rgba(10, 10, 12, 0.55) !important;
+    box-shadow:
+        0 0 0 0.75px rgba(0, 0, 0, 0.52),
+        0 3px 10px rgba(0, 0, 0, 0.30) !important;
+}
+
+.header-area:not(.collapsed) .dropdown-trigger::before,
+.tax-badge::before {
+    content: "";
+    position: absolute;
+    inset: 0.5px;
+    border-radius: inherit;
+    padding: 0.75px;
+    background:
+        radial-gradient(36px 26px at 10px 7px, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(36px 26px at calc(100% - 10px) calc(100% - 7px), rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+}
+
+body.light-mode .header-area:not(.collapsed) .dropdown-trigger,
+body.light-mode .tax-badge {
+    background: radial-gradient(
+        85% 65% at 50% 12%,
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(255, 255, 255, 0.55) 58%,
+        rgba(255, 255, 255, 0.42) 100%
+    ) !important;
+    box-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.12) !important;
+}
+
+body.light-mode .header-area:not(.collapsed) .dropdown-trigger::before,
+body.light-mode .tax-badge::before {
+    background:
+        radial-gradient(36px 26px at 10px 7px, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.30) 50%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(36px 26px at calc(100% - 10px) calc(100% - 7px), rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.24) 50%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.06) 0%, rgba(15, 23, 42, 0.08) 100%);
 }
