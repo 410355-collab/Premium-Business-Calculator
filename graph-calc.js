@@ -1323,7 +1323,7 @@
             dotBtn.className = 'graph-fn-dot' + (fnItem.visible ? '' : ' muted');
             dotBtn.style.backgroundColor = fnItem.visible ? fnItem.color : 'transparent';
             dotBtn.style.borderColor = fnItem.color;
-            dotBtn.title = '自訂線條顏色';
+            dotBtn.title = t('graphCustomColorTitle', 'Customize line color');
             dotBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (window.bCalcColorPicker && typeof window.bCalcColorPicker.open === 'function') {
@@ -2502,7 +2502,11 @@
         bindCanvasInteractions();
 
         buildPanel();
-        document.getElementById('btn-graph-settings')?.addEventListener('click', togglePanel);
+        const settingsBtn = document.getElementById('btn-graph-settings');
+        if (settingsBtn) {
+            settingsBtn.title = t('graphSettingsTitle', 'Window / Analysis / Table');
+            settingsBtn.addEventListener('click', togglePanel);
+        }
         // Redraw when the shared RAD/DEG tag changes (driven by script.js trig mode)
         document.querySelectorAll('.graph-angle-tag').forEach((tag) => {
             new MutationObserver(() => { analysisCache.clear(); panelSig = ''; scheduleDraw(); })

@@ -16,13 +16,20 @@
     const SKIP_EMPTY_HISTORY = false;         // 允許使用者清空歷史紀錄時正常同步至雲端，避免舊資料被還原
     const PUSH_DELAY_MS = 800;                // 合併短時間內的多次修改
 
-    // 純本地快取性質的鍵，排除在雲端同步之外（避免匯率定時抓取觸發多設備互相覆蓋與 reload）
+    // 純本地快取與機密金鑰鍵，排除在雲端同步之外（避免匯率定時抓取觸發多設備互相覆蓋與 reload，並確保個人 API Key 僅存於本機）
     const EXCLUDE_SYNC_KEYS = new Set([
         'bCalc_rates',
         'bCalc_rates_time',
         'bCalc_rates_timestamp',
-        'bCalc_rates_source'
+        'bCalc_rates_source',
+        'bCalc_gemini_api_key'
     ]);
+
+    function t(key, fallback) {
+        const lang = localStorage.getItem('bCalc_lang') || 'en';
+        const dict = window.I18N && (window.I18N[lang] || window.I18N.en);
+        return (dict && dict[key]) || fallback;
+    }
 
     // ===== 狀態 =====
     let currentUser = null;
@@ -74,21 +81,26 @@
             const displayName = user.displayName || user.email || 'User';
             const email = user.email || '';
 
+            const accountTip = t('cloudAccountTooltip', '{name} ({email}) - Click to sign out')
+                .replace('{name}', displayName)
+                .replace('{email}', email);
             card.innerHTML = `
-                <div class="cloud-avatar-circle logged-in" id="btn-user-profile-avatar" title="${escapeHtml(displayName)} (${escapeHtml(email)}) - 點擊登出">
+                <div class="cloud-avatar-circle logged-in" id="btn-user-profile-avatar" title="${escapeHtml(accountTip)}">
                     ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" class="cloud-avatar-img" alt="Avatar" referrerpolicy="no-referrer">` : `<span class="cloud-avatar-text">${escapeHtml(displayName.charAt(0).toUpperCase())}</span>`}
-                    <span class="online-sync-dot" title="雲端自動同步中"></span>
+                    <span class="online-sync-dot" title="${escapeHtml(t('cloudSynced', 'Synced with Cloud'))}"></span>
                 </div>
             `;
 
             document.getElementById('btn-user-profile-avatar')?.addEventListener('click', () => {
-                if (confirm(`確定要登出 Google 帳號嗎？\n(${displayName})`)) {
+                const confirmMsg = t('cloudLogoutConfirm', 'Sign out of Google account?\n({name})').replace('{name}', displayName);
+                if (confirm(confirmMsg)) {
                     handleSignOut();
                 }
             });
         } else {
+            const loginTip = t('cloudLoginTooltip', 'Sign in with Google & Sync');
             card.innerHTML = `
-                <button class="cloud-avatar-circle logged-out" id="btn-google-login" title="使用 Google 帳號登入與同步" aria-label="Google 登入">
+                <button class="cloud-avatar-circle logged-out" id="btn-google-login" title="${escapeHtml(loginTip)}" aria-label="${escapeHtml(loginTip)}">
                     <svg class="google-avatar-icon" viewBox="0 0 24 24">
                         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                         <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -132,7 +144,7 @@
     function handleSignOut() {
         auth.signOut().then(() => {
             updateSyncUI(null);
-            showToast('👋 已安全登出');
+            showToast(t('cloudSignedOutToast', '👋 Signed out'));
         }).catch((err) => {
             console.error('Sign Out Error:', err);
         });
@@ -181,7 +193,7 @@
             localStorage.setItem(META_DIRTY, '0');
 
             if (changed) {
-                showToast('☁️ 已從雲端載入最新紀錄');
+                showToast(t('cloudPulledToast', '☁️ Synced latest data from cloud'));
                 setTimeout(() => window.location.reload(), 400);
             }
         } catch (err) {

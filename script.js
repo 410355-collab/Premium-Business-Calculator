@@ -45,7 +45,7 @@
 
     function checkSmallScreenThreshold() {
         const isTooSmall = isScreenTooSmall();
-        ['btn-open-keyboard', 'btn-open-style', 'btn-open-excel-settings', 'btn-open-tax', 'btn-open-rates'].forEach(id => {
+        ['btn-open-keyboard', 'btn-open-style', 'btn-open-excel-settings', 'btn-open-tax', 'btn-open-rates', 'btn-open-ai-scan-settings'].forEach(id => {
             const el = document.getElementById(id);
             if (el) {
                 if (isTooSmall) {
@@ -92,6 +92,8 @@
             autoScaleText('resultScaler', 'resultWrapper');
             autoScaleText('formulaScaler', 'formulaWrapper');
             autoScaleText('convertedScaler', 'convertedWrapper');
+            updateGliders();
+            fitCurrencyLabels();
         }, 100);
     }
     window.addEventListener('resize', handleWindowResize);
@@ -136,6 +138,41 @@
     const KEY_LARGE_NUMBER_FORMAT = 'bCalc_large_number_format';
     const KEY_EXCEL_SETTINGS = 'bCalc_excel_settings';
     const KEY_TRIG_MODE = 'bCalc_trig_mode';
+    const KEY_MEMORY = 'bCalc_memory';
+    const KEY_AI_SCAN_ENABLED = 'bCalc_ai_scan_enabled';
+
+    function applyAiScanVisibility(enabled) {
+        const isEnabled = enabled !== false;
+        const btn = document.getElementById('btn-ai-scan');
+        if (btn) btn.classList.toggle('ai-scan-hidden', !isEnabled);
+        const toggle = document.getElementById('ai-scan-toggle');
+        if (toggle) toggle.checked = isEnabled;
+    }
+
+    function convertHistoryAmount(val, fromCode, toCode) {
+        const num = typeof val === 'number' ? val : parseFloat(String(val).replace(/,/g, '')) || 0;
+        if (!Number.isFinite(num)) return 0;
+        const f = fromCode || currentFrom || 'TWD';
+        const t = toCode || currentTo || 'TWD';
+        if (f === t) return num;
+        const rFrom = rates[f] || 1;
+        const rTo = rates[t] || 1;
+        return (num / rFrom) * rTo;
+    }
+
+    function trimHistory(limit = 500) {
+        while (calcHistory.length > limit) {
+            let removeIdx = -1;
+            for (let i = calcHistory.length - 1; i >= 0; i--) {
+                if ((calcHistory[i].category || 'business') === 'business') {
+                    removeIdx = i;
+                    break;
+                }
+            }
+            if (removeIdx !== -1) calcHistory.splice(removeIdx, 1);
+            else calcHistory.pop();
+        }
+    }
 
     const DEFAULT_EXCEL_CONFIG = {
         dateRange: 'all',          // 'all' | 'today' | '7days' | '30days'
@@ -189,7 +226,7 @@
         'num_4': { label: '4', action: 'inputNum', param: '4', type: '', category: 'util', name: '4' },
         'num_5': { label: '5', action: 'inputNum', param: '5', type: '', category: 'util', name: '5' },
         'num_6': { label: '6', action: 'inputNum', param: '6', type: '', category: 'util', name: '6' },
-        'subtract': { label: '-', action: 'inputOperator', param: '-', type: 'operator', category: 'math', name: 'Subtract' },
+        'subtract': { label: '−', action: 'inputOperator', param: '-', type: 'operator', category: 'math', name: 'Subtract' },
         
         'num_1': { label: '1', action: 'inputNum', param: '1', type: '', category: 'util', name: '1' },
         'num_2': { label: '2', action: 'inputNum', param: '2', type: '', category: 'util', name: '2' },
@@ -259,7 +296,7 @@
         '5x8': [
             'sin', 'cos', 'tan', 'ln', 'log',
             'square', 'power', 'sqrt', 'pi', 'euler',
-            'cube', 'reciprocal', 'abs', 'factorial', 'var_x',
+            'cube', 'reciprocal', 'abs', 'factorial', 'log_base',
             'clear', 'backspace', 'percent', 'plus_minus', 'add',
             'num_7', 'num_8', 'num_9', 'var_x', 'subtract',
             'num_4', 'num_5', 'num_6', 'var_y', 'multiply',
@@ -721,6 +758,13 @@
     // 將內部狀態綁定至 CalcStore 監聽器，保持向下相容性
     let currentInput = "0", isEvaluated = false;
     let memoryValue = 0;
+    try {
+        const savedMem = localStorage.getItem(KEY_MEMORY);
+        if (savedMem !== null && savedMem !== '' && savedMem !== '0') {
+            memoryValue = (typeof math !== 'undefined' && math.bignumber) ? math.bignumber(savedMem) : parseFloat(savedMem) || 0;
+            CalcStore._state.memoryValue = memoryValue;
+        }
+    } catch (e) { memoryValue = 0; }
 
     CalcStore.subscribe('currentInput', (val, oldVal, opts) => {
         currentInput = val;
@@ -735,6 +779,10 @@
 
     CalcStore.subscribe('memoryValue', (val) => {
         memoryValue = val;
+        try {
+            const memStr = (val === 0 || val === '0' || !val) ? '0' : val.toString();
+            localStorage.setItem(KEY_MEMORY, memStr);
+        } catch (e) {}
         updateMemoryIndicator();
     });
 
@@ -1580,7 +1628,12 @@
                 } catch(e) {}
             } else if (funcName === 'applyDiscount') {
                 if (isEvaluated) isEvaluated = false;
-                currentInput += "%";
+                const mulMatch = currentInput.match(/^(.+?)[\*×](\d+(?:\.\d+)?)$/);
+                if (mulMatch) {
+                    currentInput = `(${mulMatch[1]})-((${mulMatch[1]})*(${mulMatch[2]}/100))`;
+                } else {
+                    currentInput += "%";
+                }
                 if (cursorPos !== null) cursorPos = currentInput.length;
                 animType = 'append';
             } else if (funcName === 'inputLogBase') {
@@ -1639,8 +1692,7 @@
                 cursorPos = null;
                 animType = 'append';
             } else if (funcName === 'memoryClear') {
-                memoryValue = 0;
-                updateMemoryIndicator();
+                CalcStore.set('memoryValue', 0, { force: true });
                 showToastMsg(I18N[currentLang].toastMemCleared);
             } else if (funcName === 'memoryRecall') {
                 if (memoryValue === 0) {
@@ -1660,8 +1712,7 @@
                 try {
                     let val = safeEvaluate(autoCloseParentheses(currentInput));
                     if (math.isBigNumber(val) && val.isFinite()) {
-                        memoryValue = math.add(math.bignumber(memoryValue || 0), val);
-                        updateMemoryIndicator();
+                        CalcStore.set('memoryValue', math.add(math.bignumber(memoryValue || 0), val), { force: true });
                         showToastMsg(I18N[currentLang].toastMemStored);
                     }
                 } catch(e) {}
@@ -1669,8 +1720,7 @@
                 try {
                     let val = safeEvaluate(autoCloseParentheses(currentInput));
                     if (math.isBigNumber(val) && val.isFinite()) {
-                        memoryValue = math.subtract(math.bignumber(memoryValue || 0), val);
-                        updateMemoryIndicator();
+                        CalcStore.set('memoryValue', math.subtract(math.bignumber(memoryValue || 0), val), { force: true });
                         showToastMsg(I18N[currentLang].toastMemStored);
                     }
                 } catch(e) {}
@@ -1678,8 +1728,7 @@
                 try {
                     let val = safeEvaluate(autoCloseParentheses(currentInput));
                     if (math.isBigNumber(val) && val.isFinite()) {
-                        memoryValue = val;
-                        updateMemoryIndicator();
+                        CalcStore.set('memoryValue', val, { force: true });
                         showToastMsg(I18N[currentLang].toastMemStored);
                     }
                 } catch(e) {}
@@ -1742,7 +1791,9 @@
                     }
                 } catch (e) {}
             } else if (funcName === 'travelSplitN') {
-                openTravelSplitPopover();
+                if (typeof window.openTravelSplitPopover === 'function') {
+                    window.openTravelSplitPopover();
+                }
                 return;
             } else if (funcName === 'inputVarX' || funcName === 'inputVarY') {
                 const v = funcName === 'inputVarY' ? 'y' : 'x';
@@ -1789,7 +1840,7 @@
                         isTaxExcluded: isTaxExcluded,
                         taxRate: customTaxRates[currentFrom] || 0
                     });
-                    if (calcHistory.length > 50) calcHistory.pop();
+                    trimHistory(500);
                     saveHistoryStorage();
                     updateHistoryButtonUI();
                     showCategoryBubble();
@@ -2087,7 +2138,7 @@
         if (menuType === 'settings') setTimeout(updateGliders, 50);
 
         if (menuType === 'settings') {
-            ['keyboard-settings-menu', 'style-settings-menu', 'tax-settings-menu', 'rate-settings-menu', 'ai-scan-settings-menu'].forEach(subId => {
+            ['keyboard-settings-menu', 'style-settings-menu', 'tax-settings-menu', 'rate-settings-menu', 'ai-scan-settings-menu', 'excel-settings-menu'].forEach(subId => {
                 const subMenu = document.getElementById(subId);
                 if (subMenu && subMenu.classList.contains('show')) {
                     clearMenuTimer(subId);
@@ -2112,6 +2163,9 @@
                 updateMenuOpenState();
             }, animDuration);
         } else {
+            menu.scrollTop = 0;
+            const sBox = menu.querySelector('.setting-box');
+            if (sBox) sBox.scrollTop = 0;
             menu.classList.add('show');
             updateMenuOpenState();
             if (pureType === 'ai-scan') {
@@ -2139,6 +2193,9 @@
 
         clearMenuTimer(fromId);
         clearMenuTimer(toId);
+        toMenu.scrollTop = 0;
+        const toBox = toMenu.querySelector('.setting-box');
+        if (toBox) toBox.scrollTop = 0;
 
         const duration = 180;
         const curve = `${duration}ms cubic-bezier(0.16, 1, 0.3, 1) forwards`;
@@ -2346,19 +2403,21 @@
             }
         });
 
-        // 計算今日總金額
+        // 計算今日總金額（依目標幣別自動換算，並以交易日期 item.timestamp 為主）
         const todayStr = new Date().toDateString();
+        const summaryCurr = (currentHistoryMode === 'accounting') ? (currentTo || 'TWD') : (currentFrom || 'TWD');
         let todayTotal = 0;
         filteredHistory.forEach(item => {
-            const refDate = item.addedAt || item.timestamp;
+            const refDate = item.timestamp || item.addedAt;
             const itemDateStr = refDate ? new Date(refDate).toDateString() : todayStr;
             if (itemDateStr === todayStr) {
                 const resVal = typeof item.result === 'number' ? item.result : parseFloat(String(item.result).replace(/,/g, '')) || 0;
-                todayTotal += isNaN(resVal) ? 0 : resVal;
+                const converted = convertHistoryAmount(resVal, item.currencyFrom || currentFrom, summaryCurr);
+                todayTotal += isNaN(converted) ? 0 : converted;
             }
         });
 
-        if (todayAmountEl) todayAmountEl.textContent = `${formatNumber(todayTotal)} ${currentFrom}`;
+        if (todayAmountEl) todayAmountEl.textContent = `${formatNumber(Number(todayTotal.toFixed(decimals)))} ${summaryCurr}`;
         if (totalCountEl) totalCountEl.textContent = (I18N[currentLang].historyListCount || "{count} records").replace('{count}', filteredHistory.length);
 
         if (filteredHistory.length === 0) {
@@ -2566,7 +2625,10 @@
                 startLimit = now.getTime() - (30 * 24 * 60 * 60 * 1000);
             }
             if (startLimit > 0) {
-                exportItems = exportItems.filter(item => (item.timestamp || 0) >= startLimit);
+                exportItems = exportItems.filter(item => {
+                    const ts = item.timestamp ? new Date(item.timestamp).getTime() : 0;
+                    return !isNaN(ts) && ts >= startLimit;
+                });
             }
         }
 
@@ -2790,8 +2852,8 @@
                     const catColKey = toColLetter(catStatColIdx);
                     const statAmtColKey = toColLetter(amtStatColIdx);
 
-                    ws[`${catColKey}1`] = { v: "分類項目", t: 's' };
-                    ws[`${statAmtColKey}1`] = { v: "加總金額", t: 's' };
+                    ws[`${catColKey}1`] = { v: (I18N[currentLang] && I18N[currentLang].excelStatCatHeader) || "分類項目", t: 's' };
+                    ws[`${statAmtColKey}1`] = { v: (I18N[currentLang] && I18N[currentLang].excelStatSumHeader) || "加總金額", t: 's' };
 
                     allCatKeys.forEach((catKey, idx) => {
                         const rowNum = idx + 2;
@@ -3045,17 +3107,23 @@
             `📅 匯出時間：${new Date().toLocaleString()}`,
             `────────────────────`
         ];
+        const summaryCurr = (currentHistoryMode === 'accounting') ? (currentTo || currentFrom || 'TWD') : (currentFrom || 'TWD');
         let total = 0;
-        calcHistory.forEach((item, idx) => {
+        const shareItems = calcHistory.filter(item => {
+            const cat = item.category || 'business';
+            return currentHistoryMode === 'accounting' ? cat !== 'business' : cat === 'business';
+        });
+        const itemsToShare = shareItems.length > 0 ? shareItems : calcHistory;
+        itemsToShare.forEach((item, idx) => {
             const catEmoji = getCategoryEmoji(item.category || 'other');
             const catName = getCategoryName(item.category || 'other');
             const resVal = typeof item.result === 'number' ? item.result : parseFloat(String(item.result).replace(/,/g, '')) || 0;
-            total += isNaN(resVal) ? 0 : resVal;
             const currFrom = item.currencyFrom || currentFrom;
+            total += convertHistoryAmount(resVal, currFrom, summaryCurr);
             lines.push(`${idx + 1}. [${catEmoji} ${catName}] ${item.formula} = ${formatNumber(item.result)} ${currFrom}`);
         });
         lines.push(`────────────────────`);
-        lines.push(`💰 累計總額：${formatNumber(total)} ${currentFrom}`);
+        lines.push(`💰 累計總額：${formatNumber(Number(total.toFixed(decimals)))} ${summaryCurr}`);
         const shareText = lines.join('\n');
 
         copyTextToClipboard(shareText);
@@ -3534,11 +3602,8 @@
             }
             const activeBtn = selector.querySelector('.selector-btn.active, .lang-btn.active, .font-btn.active, .grid-preset-btn.active, .pool-tab-btn.active, .mode-btn.active, .theme-mode-btn.active, .excel-range-btn.active, .excel-location-btn.active');
             if (activeBtn && activeBtn.offsetWidth > 0) {
-                const sRect = selector.getBoundingClientRect();
-                const bRect = activeBtn.getBoundingClientRect();
-                const targetLeft = bRect.left - sRect.left;
-                glider.style.width = `${bRect.width}px`;
-                glider.style.transform = `translate3d(${targetLeft}px, 0, 0)`;
+                glider.style.width = `${activeBtn.offsetWidth}px`;
+                glider.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
                 glider.style.opacity = '1';
             } else {
                 glider.style.opacity = '0';
@@ -3546,21 +3611,18 @@
         });
     }
 
-    /* 語言切換機制 */
-    function setLanguage(lang) {
-        triggerVibration();
-        currentLang = lang;
-        localStorage.setItem(KEY_LANG, currentLang);
-
-        document.querySelectorAll('.lang-btn').forEach(btn => {
-            if (btn.dataset.lang === currentLang) btn.classList.add('active');
-            else btn.classList.remove('active');
-        });
-
+    function applyTranslations() {
         document.querySelectorAll('[data-i18n]').forEach(el => {
             const key = el.dataset.i18n;
             if (I18N[currentLang] && I18N[currentLang][key]) {
                 el.textContent = I18N[currentLang][key];
+            }
+        });
+
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+            const key = el.dataset.i18nTitle;
+            if (I18N[currentLang] && I18N[currentLang][key]) {
+                el.title = I18N[currentLang][key];
             }
         });
 
@@ -3577,6 +3639,35 @@
                 el.textContent = I18N[currentLang].currencies[code];
             }
         });
+
+        document.querySelectorAll('.graph-fn-dot').forEach(dot => {
+            if (I18N[currentLang] && I18N[currentLang].graphCustomColorTitle) {
+                dot.title = I18N[currentLang].graphCustomColorTitle;
+            }
+        });
+    }
+    window.applyTranslations = applyTranslations;
+
+    /* 語言切換機制 */
+    function setLanguage(lang) {
+        triggerVibration();
+        currentLang = lang;
+        localStorage.setItem(KEY_LANG, currentLang);
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            if (btn.dataset.lang === currentLang) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+
+        applyTranslations();
+
+        if (typeof window.updateGeminiKeyUI === 'function') {
+            window.updateGeminiKeyUI();
+        }
+        const gSettingsBtn = document.getElementById('btn-graph-settings');
+        if (gSettingsBtn && I18N[currentLang] && I18N[currentLang].graphSettingsTitle) {
+            gSettingsBtn.title = I18N[currentLang].graphSettingsTitle;
+        }
 
         requestAnimationFrame(() => updateGliders());
         setTimeout(updateGliders, 50);
@@ -4000,7 +4091,12 @@
         localStorage.removeItem(KEY_CATEGORY_BUBBLE);
         // 一併清除使用者自訂的 Gemini API Key，回復使用內建預設 Key
         localStorage.removeItem('calc_gemini_api_key');
+        localStorage.removeItem('bCalc_gemini_api_key');
         localStorage.removeItem('calc_ai_key_intro_seen'); // 重設後下次開啟 AI 辨識重新彈出金鑰說明視窗
+        localStorage.removeItem(KEY_AI_SCAN_ENABLED);
+        applyAiScanVisibility(true);
+        localStorage.removeItem(KEY_MEMORY);
+        CalcStore.set('memoryValue', 0, { force: true });
         const geminiKeyInput = document.getElementById('ai-gemini-key-input');
         if (geminiKeyInput) geminiKeyInput.value = '';
         if (typeof window.updateGeminiKeyUI === 'function') window.updateGeminiKeyUI();
@@ -4040,10 +4136,12 @@
         localStorage.removeItem(KEY_KEYBOARD_GRID);
         localStorage.removeItem(KEY_KEYBOARD_LAYOUT_LANDSCAPE);
         localStorage.removeItem(KEY_KEYBOARD_GRID_LANDSCAPE);
+        localStorage.removeItem('bCalc_keyboard_snapshots');
+        if (typeof window.switchSnapshotForMode === 'function' && window.ModeManager && typeof window.ModeManager.getMode === 'function') {
+            window.switchSnapshotForMode(window.ModeManager.getMode());
+        }
         syncKeyboardState();
         updateGridCols();
-        window.addEventListener('online', () => { updateRateFreshnessUI(); fetchRates(); });
-        window.addEventListener('offline', () => { updateRateFreshnessUI(); });
         renderMainKeyboard();
 
         baseRateCurrency = "USD";
@@ -4437,7 +4535,7 @@
 
         // 2. 渲染右上側邊精選按鍵庫 (依規格動態配置 4~8 顆高頻候選鍵)
         if (sidePoolEl) {
-            const quickCandidates = ['equal', 'clear', 'backspace', 'add', 'subtract', 'multiply', 'divide', 'percent', 'plus_minus', 'parentheses', 'mem_recall', 'sqrt', 'square', 'tax_plus', 'tax_minus'];
+            const quickCandidates = ['equal', 'clear', 'backspace', 'add', 'subtract', 'multiply', 'divide', 'percent', 'plus_minus', 'paren', 'mem_recall', 'sqrt', 'square', 'tax_plus', 'tax_minus'];
             const sideKeys = quickCandidates.filter(k => filteredKeys.includes(k));
             const finalSideKeys = (sideKeys.length >= 4 ? sideKeys : filteredKeys).slice(0, 8);
 
@@ -4537,10 +4635,14 @@
                         keyEl.style.visibility = 'hidden';
                         keyEl.style.transform = 'translate3d(0, 0, 0)';
                     } else {
-                        // 僅將懸停目標按鍵 (hoverIdx) 移至起點 (sourceIndex) 做兩鍵互換預覽，其他按鍵不動
+                        // 順延推擠挪位預覽 (Push & Reflow)
                         let targetSlot = i;
-                        if (hoverIdx >= 0 && hoverIdx !== sourceIndex && i === hoverIdx) {
-                            targetSlot = sourceIndex;
+                        if (hoverIdx >= 0 && hoverIdx !== sourceIndex) {
+                            if (sourceIndex < hoverIdx && i > sourceIndex && i <= hoverIdx) {
+                                targetSlot = i - 1;
+                            } else if (sourceIndex > hoverIdx && i >= hoverIdx && i < sourceIndex) {
+                                targetSlot = i + 1;
+                            }
                         }
 
                         if (targetSlot !== i && targetSlot >= 0 && targetSlot < N) {
@@ -4629,25 +4731,10 @@
                             keyEl.style.visibility = 'visible';
                         }
                     } else {
-                        // 無空白格時：[hoverIdx ...] 所有按鍵往後遞推讓位
-                        if (i >= hoverIdx) {
-                            const targetSlot = i + 1;
-                            if (targetSlot < N) {
-                                const dx = slotRects[targetSlot].left - slotRects[i].left;
-                                const dy = slotRects[targetSlot].top - slotRects[i].top;
-                                keyEl.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-                                keyEl.style.opacity = '1';
-                                keyEl.style.visibility = 'visible';
-                            } else {
-                                keyEl.style.transform = 'translate3d(0, 0, 0)';
-                                keyEl.style.opacity = '0';
-                                keyEl.style.visibility = 'hidden';
-                            }
-                        } else {
-                            keyEl.style.transform = 'translate3d(0, 0, 0)';
-                            keyEl.style.opacity = '1';
-                            keyEl.style.visibility = 'visible';
-                        }
+                        // 無空白格時：不擠掉最後一顆鍵，僅高亮目標槽位作為直接替換預覽
+                        keyEl.style.transform = 'translate3d(0, 0, 0)';
+                        keyEl.style.opacity = '1';
+                        keyEl.style.visibility = 'visible';
                     }
                 });
             }
@@ -4703,9 +4790,16 @@
                 }
 
                 const slotW = slotRects[0] ? slotRects[0].width : 40;
-                // 擴大感應半徑至槽位寬度的 1.8 倍，只要接近目標按鍵槽位即刻感應
+                // 擴大感應半徑至槽位寬度的 1.8 倍，並導入 15% Hysteresis 遲滯防抖
                 if (minDistance <= slotW * 1.8 && closestIdx >= 0) {
-                    hoveredIndex = closestIdx;
+                    const prevIdx = dragState.currentHoverIndex;
+                    if (prevIdx >= 0 && prevIdx < slotCenters.length && closestIdx !== prevIdx) {
+                        const prevCenter = slotCenters[prevIdx];
+                        const curSlotDist = Math.hypot(pointerX - prevCenter.x, pointerY - prevCenter.y);
+                        hoveredIndex = (minDistance < curSlotDist * 0.85) ? closestIdx : prevIdx;
+                    } else {
+                        hoveredIndex = closestIdx;
+                    }
                 } else {
                     hoveredIndex = isFromGrid ? dragState.sourceIndex : -1;
                 }
@@ -4894,8 +4988,8 @@
                     triggerVibration(false);
 
                     if (finalIndex !== sourceIndex) {
-                        [currentKeyboardLayout[sourceIndex], currentKeyboardLayout[finalIndex]] =
-                            [currentKeyboardLayout[finalIndex], currentKeyboardLayout[sourceIndex]];
+                        const [movedKey] = currentKeyboardLayout.splice(sourceIndex, 1);
+                        currentKeyboardLayout.splice(finalIndex, 0, movedKey);
                         saveKeyboardLayout(currentKeyboardLayout, activeEditOrientation);
                         pushUndoState();
                     }
@@ -4914,7 +5008,23 @@
                     floatingEl.style.transform = `translate3d(${destRect.left}px, ${destRect.top}px, 0) scale(1)`;
                     triggerVibration(false);
 
-                    currentKeyboardLayout[currentHoverIndex] = keyId;
+                    let targetBlankIdx = -1;
+                    let minDistToBlank = Infinity;
+                    currentKeyboardLayout.forEach((kId, idx) => {
+                        if (kId === 'blank') {
+                            const dist = Math.abs(idx - currentHoverIndex);
+                            if (dist < minDistToBlank) {
+                                minDistToBlank = dist;
+                                targetBlankIdx = idx;
+                            }
+                        }
+                    });
+                    if (targetBlankIdx !== -1 && targetBlankIdx !== currentHoverIndex) {
+                        currentKeyboardLayout.splice(targetBlankIdx, 1);
+                        currentKeyboardLayout.splice(currentHoverIndex, 0, keyId);
+                    } else {
+                        currentKeyboardLayout[currentHoverIndex] = keyId;
+                    }
                     saveKeyboardLayout(currentKeyboardLayout, activeEditOrientation);
                     pushUndoState();
 
@@ -5020,6 +5130,7 @@
 
     /* 🔥 修正後的定位檢測與幣別切換機制 */
     async function detectLocationCurrency(isFirstTimeUser) {
+        if (!isFirstTimeUser) return;
         let detectedCurrency = null;
 
         try {
@@ -5087,11 +5198,15 @@
         }
         const isOffline = !navigator.onLine;
         const offlineTag = (I18N[currentLang] && I18N[currentLang].offlineAccess) || "\u96E2\u7DDA\u5B58\u53D6";
-        let displayTime = nowStr || (savedTime === "Custom" ? I18N[currentLang].customTag : (savedTime || ""));
+        const timeLocale = currentLang === 'zh' ? 'zh-TW' : 'en-US';
+        let displayTime = nowStr || (savedTime === "Custom" ? I18N[currentLang].customTag : "");
         if (!displayTime && tsStr) {
             try {
-                displayTime = new Date(parseInt(tsStr, 10)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                displayTime = new Date(parseInt(tsStr, 10)).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' });
             } catch (e) {}
+        }
+        if (!displayTime && savedTime && savedTime !== "Custom") {
+            displayTime = savedTime;
         }
         if (isOffline) {
             if (displayTime) {
@@ -5279,7 +5394,8 @@
                 updateRateFreshnessUI();
             } else {
                 // 來源 A 或 B (全量更新)：更新時間戳記與時間字串
-                const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const timeLocale = currentLang === 'zh' ? 'zh-TW' : 'en-US';
+                const nowStr = new Date().toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' });
                 localStorage.setItem(KEY_RATES_TIME, nowStr);
                 localStorage.setItem(KEY_RATES_TIMESTAMP, Date.now().toString());
                 updateRateFreshnessUI(nowStr);
@@ -5542,10 +5658,22 @@
         });
         attachSmartTap(document.getElementById('btn-keyboard-reset'), () => {
             triggerVibration();
-            currentKeyboardGrid = (activeEditOrientation === 'landscape') ? '6x4' : '4x5';
-            currentKeyboardLayout = [...(PRESET_DEFAULT_LAYOUTS[currentKeyboardGrid] || DEFAULT_KEYBOARD_LAYOUT)];
+            let activeSnap = 'biz';
+            try {
+                const snapshots = JSON.parse(localStorage.getItem(KEY_KEYBOARD_SNAPSHOTS)) || {};
+                activeSnap = snapshots[activeEditOrientation]?.activeSnapshot || 'biz';
+            } catch (e) {}
+            const snapPreset = PRESET_SNAPSHOT_CONFIGS[activeSnap];
+            if (snapPreset && activeSnap !== 'biz') {
+                currentKeyboardGrid = snapPreset.grid;
+                currentKeyboardLayout = [...snapPreset.layout];
+            } else {
+                currentKeyboardGrid = (activeEditOrientation === 'landscape') ? '6x4' : '4x5';
+                currentKeyboardLayout = [...(PRESET_DEFAULT_LAYOUTS[currentKeyboardGrid] || DEFAULT_KEYBOARD_LAYOUT)];
+            }
             saveKeyboardGrid(currentKeyboardGrid, activeEditOrientation);
             saveKeyboardLayout(currentKeyboardLayout, activeEditOrientation);
+            pushUndoState();
             updateGridCols();
             renderCustomKeyboard();
             renderMainKeyboard();
@@ -5782,6 +5910,16 @@
                 localStorage.setItem(KEY_CATEGORY_BUBBLE, isCategoryBubbleEnabled ? 'true' : 'false');
                 if (!isCategoryBubbleEnabled) hideCategoryBubble();
                 updateCategorySummaryVisibility();
+            });
+        }
+
+        const aiScanToggle = document.getElementById('ai-scan-toggle');
+        if (aiScanToggle) {
+            aiScanToggle.addEventListener('change', (e) => {
+                triggerVibration();
+                const isEnabled = !!e.target.checked;
+                localStorage.setItem(KEY_AI_SCAN_ENABLED, isEnabled ? 'true' : 'false');
+                applyAiScanVisibility(isEnabled);
             });
         }
 
@@ -6088,6 +6226,11 @@
         
         attachSmartTap(document.getElementById('btn-history-clear'), () => {
             triggerVibration();
+            const descEl = document.querySelector('#confirm-modal-card .alert-desc');
+            if (descEl) {
+                const descKey = currentHistoryMode === 'accounting' ? 'clearAccountingHistoryDesc' : 'clearBusinessHistoryDesc';
+                descEl.textContent = (I18N[currentLang] && I18N[currentLang][descKey]) || I18N[currentLang].clearHistoryDesc;
+            }
             document.getElementById('confirm-clear-modal').classList.add('show');
         });
         attachSmartTap(document.getElementById('btn-history-done'), (e) => toggleMenu('history', e));
@@ -6113,12 +6256,18 @@
                 const action = btn.dataset.action;
                 if (action === 'confirm-clear') {
                     triggerVibration();
-                    calcHistory = [];
-                    localStorage.setItem(KEY_HISTORY, JSON.stringify([]));
-                    deleteFromIDB(KEY_HISTORY);
+                    calcHistory = calcHistory.filter(item => {
+                        const isBiz = (item.category || 'business') === 'business';
+                        return currentHistoryMode === 'accounting' ? isBiz : !isBiz;
+                    });
+                    if (calcHistory.length === 0) {
+                        localStorage.setItem(KEY_HISTORY, JSON.stringify([]));
+                        deleteFromIDB(KEY_HISTORY);
+                    } else {
+                        saveHistoryStorage();
+                    }
                     renderHistory();
                     document.getElementById('confirm-clear-modal').classList.remove('show');
-                    toggleMenu('history');
                     showToastMsg(I18N[currentLang].toastHistoryCleared);
                 } else if (action === 'cancel-clear') {
                     triggerVibration();
@@ -6181,24 +6330,22 @@
                 }
             }
         });
-
-        /* 監聽視窗尺寸改變 */
-        window.addEventListener('resize', () => {
-            syncKeyboardState();
-            updateGridCols();
-            renderMainKeyboard();
-            autoScaleText('result-scaler', 'result-wrapper');
-            autoScaleText('formula-scaler', 'formula-wrapper');
-            autoScaleText('converted-scaler', 'converted-wrapper');
-            updateGliders();
-        });
     }
 
     let waitingServiceWorker = null;
 
     window.addEventListener('DOMContentLoaded', () => {
         if (typeof DOM !== 'undefined' && DOM.init) DOM.init();
+        if (DOM.phoneContainer) {
+            DOM.phoneContainer.addEventListener('scroll', () => {
+                if (DOM.phoneContainer.scrollTop !== 0) DOM.phoneContainer.scrollTop = 0;
+                if (DOM.phoneContainer.scrollLeft !== 0) DOM.phoneContainer.scrollLeft = 0;
+            });
+        }
+        window.addEventListener('online', () => { updateRateFreshnessUI(); fetchRates(); });
+        window.addEventListener('offline', () => { updateRateFreshnessUI(); });
         renderCurrencyUI();
+        applyAiScanVisibility(localStorage.getItem(KEY_AI_SCAN_ENABLED) !== 'false');
 
         const isSupportedProtocol = location.protocol === 'https:' || location.protocol === 'http:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
         if ('serviceWorker' in navigator && isSupportedProtocol) {
@@ -6322,7 +6469,8 @@
                 }
                 checkSameCurrency();
                 updateDisplay();
-                setCapsuleCollapsed(false, { animate: false });
+                setCapsuleCollapsed(window.innerWidth <= 520, { animate: false });
+                requestAnimationFrame(() => fitCurrencyLabels());
                 return;
             }
             checkSameCurrency();
@@ -6361,6 +6509,11 @@
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredPrompt = e;
+                const bodyEl = prompt.querySelector('.ios-prompt-body');
+                if (bodyEl && !isIOS) {
+                    const hint = (I18N[currentLang] && I18N[currentLang].pwaNativeInstallHint) || "Tap this card to install the app directly to your device.";
+                    bodyEl.innerHTML = `<p>${hint}</p>`;
+                }
                 if (!isStandalone && !isDismissed) {
                     setTimeout(() => { prompt.classList.add('show'); }, 2000);
                 }
@@ -6480,7 +6633,7 @@
                     recObj.items = extra.items;
                 }
                 calcHistory.unshift(recObj);
-                if (calcHistory.length > 50) calcHistory.pop();
+                trimHistory(500);
                 try {
                     saveHistoryStorage();
                 } catch (e) {
@@ -6869,11 +7022,11 @@
                     addedAt: new Date().toISOString(),
                     currencyFrom: currentFrom,
                     currencyTo: currentTo,
-                    convertedResult: lastValidConvertedValue || amountVal,
+                    convertedResult: parseFloat(convertHistoryAmount(amountVal, currentFrom, currentTo).toFixed(decimals + 2)),
                     isTaxExcluded: isTaxExcluded,
                     taxRate: customTaxRates[currentFrom] || 0
                 });
-                if (calcHistory.length > 50) calcHistory.pop();
+                trimHistory(500);
                 saveHistoryStorage();
                 if (typeof updateHistoryButtonUI === 'function') updateHistoryButtonUI();
                 if (typeof renderHistory === 'function') renderHistory();
@@ -6937,7 +7090,8 @@
         function formatDisplayTime(d) {
             let h = d.getHours();
             const m = String(d.getMinutes()).padStart(2, '0');
-            const ampm = h >= 12 ? '下午' : '上午';
+            const isZh = currentLang === 'zh';
+            const ampm = h >= 12 ? (isZh ? '下午' : 'PM') : (isZh ? '上午' : 'AM');
             h = h % 12;
             if (h === 0) h = 12;
             return `${ampm} ${String(h).padStart(2, '0')}:${m}`;
@@ -6967,18 +7121,19 @@
             if (voiceTimeDisplay) voiceTimeDisplay.textContent = formatDisplayTime(d);
 
             if (voiceTimeTag) {
+                const dict = I18N[currentLang] || {};
                 if (label) {
                     voiceTimeTag.textContent = label;
                     voiceTimeTag.style.display = 'inline-block';
                 } else {
                     const todayStr = new Date().toDateString();
                     if (d.toDateString() === todayStr) {
-                        voiceTimeTag.textContent = '今天';
+                        voiceTimeTag.textContent = dict.voiceTimeToday || 'Today';
                     } else {
                         const diffDays = Math.round((new Date().setHours(0,0,0,0) - new Date(d).setHours(0,0,0,0)) / (86400000));
-                        if (diffDays === 1) voiceTimeTag.textContent = '昨天';
-                        else if (diffDays === 2) voiceTimeTag.textContent = '前天';
-                        else if (diffDays > 2) voiceTimeTag.textContent = `${diffDays}天前`;
+                        if (diffDays === 1) voiceTimeTag.textContent = dict.voiceTimeYesterday || 'Yesterday';
+                        else if (diffDays === 2) voiceTimeTag.textContent = dict.voiceTimeDayBefore || '2d ago';
+                        else if (diffDays > 2) voiceTimeTag.textContent = (dict.voiceDaysAgo || '{d}d ago').replace('{d}', diffDays);
                         else voiceTimeTag.textContent = `${d.getMonth()+1}/${d.getDate()}`;
                     }
                     voiceTimeTag.style.display = 'inline-block';
@@ -7001,7 +7156,16 @@
             const monthTitle = document.getElementById('vpick-cal-month-title');
             if (!daysContainer || !monthTitle) return;
 
-            monthTitle.textContent = `${calendarViewYear} 年 ${calendarViewMonth + 1} 月`;
+            monthTitle.textContent = currentLang === 'zh'
+                ? `${calendarViewYear} 年 ${calendarViewMonth + 1} 月`
+                : new Date(calendarViewYear, calendarViewMonth, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+            const weekdaysEl = voiceCalendarPopover?.querySelector('.vpick-weekdays');
+            if (weekdaysEl) {
+                const days = currentLang === 'zh'
+                    ? ['日', '一', '二', '三', '四', '五', '六']
+                    : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+                weekdaysEl.innerHTML = days.map(d => `<span>${d}</span>`).join('');
+            }
             daysContainer.innerHTML = '';
 
             const firstDayIndex = new Date(calendarViewYear, calendarViewMonth, 1).getDay();
@@ -7416,13 +7580,15 @@
             let recognition = null;
             let isRecognizing = false;
             let activeAudioStream = null;
+            let lastRecognizedText = '';
 
             function closeVoiceModal() {
                 isRecognizing = false;
+                lastRecognizedText = '';
                 customVoiceTimestamp = null;
                 customVoiceDateLabel = '';
                 closeAllPickers();
-                if (voiceRawText) voiceRawText.textContent = "正在聆聽中...";
+                if (voiceRawText) voiceRawText.textContent = I18N[currentLang]?.voiceListeningHint || "...";
                 if (voiceModal) voiceModal.classList.remove('show');
                 if (voiceBtn) voiceBtn.classList.remove('is-listening');
                 if (activeAudioStream) {
@@ -7448,12 +7614,13 @@
                     const amtVal = voiceInputAmount ? parseFloat(voiceInputAmount.value) : NaN;
 
                     if (!itemVal && (isNaN(amtVal) || amtVal <= 0)) {
-                        showToastMsg("⚠️ 請輸入或語音說明品名與金額");
+                        showToastMsg((I18N[currentLang] && I18N[currentLang].voiceEmptyError) || "⚠️ 請輸入或語音說明品名與金額");
                         return;
                     }
 
                     const finalItem = itemVal || '語音速記';
                     const finalAmt = isNaN(amtVal) ? 0 : amtVal;
+                    const voiceCurr = document.getElementById('voice-currency-tag')?.textContent?.trim() || currentFrom;
                     let finalTimestamp = customVoiceTimestamp;
                     const dateVal = voiceInputDate ? voiceInputDate.value : '';
                     const timeVal = voiceInputTime ? voiceInputTime.value : '';
@@ -7472,13 +7639,13 @@
                         category: selectedVoiceCategory,
                         timestamp: finalTimestamp,
                         addedAt: new Date().toISOString(),
-                        currencyFrom: currentFrom,
+                        currencyFrom: voiceCurr,
                         currencyTo: currentTo,
-                        convertedResult: lastValidConvertedValue || finalAmt,
+                        convertedResult: parseFloat(convertHistoryAmount(finalAmt, voiceCurr, currentTo).toFixed(decimals + 2)),
                         isTaxExcluded: isTaxExcluded,
-                        taxRate: customTaxRates[currentFrom] || 0
+                        taxRate: customTaxRates[voiceCurr] || 0
                     });
-                    if (calcHistory.length > 50) calcHistory.pop();
+                    trimHistory(500);
                     saveHistoryStorage();
                     if (typeof updateHistoryButtonUI === 'function') updateHistoryButtonUI();
                     if (typeof renderHistory === 'function') renderHistory();
@@ -7508,12 +7675,13 @@
 
                     recognition.onstart = () => {
                         isRecognizing = true;
+                        lastRecognizedText = '';
                         triggerVibration(false);
                         voiceBtn.classList.add('is-listening');
                         if (voiceInputItem) voiceInputItem.value = '';
                         if (voiceInputAmount) voiceInputAmount.value = '';
-                        if (voiceRawText) voiceRawText.textContent = "🎙️ 聆聽中...";
-                        setVoiceModalTime(new Date().toISOString(), '今天');
+                        if (voiceRawText) voiceRawText.textContent = I18N[currentLang]?.voiceListeningEmpty || "🎙️ Listening...";
+                        setVoiceModalTime(new Date().toISOString(), I18N[currentLang]?.voiceTimeToday || 'Today');
                         if (voiceHint) voiceHint.textContent = I18N[currentLang].voiceListeningHint || "🎙️ 正在即時收音辨識中...";
                         
                         // 自動以 IP 定位為主、GPS 定位為輔動態更新金額後方之幣別標籤
@@ -7658,9 +7826,11 @@
                     };
 
                     recognition.onend = () => {
-                        if (isRecognizing && lastRecognizedText && voiceModal && voiceModal.classList.contains('show')) {
+                        isRecognizing = false;
+                        voiceBtn.classList.remove('is-listening');
+                        if (lastRecognizedText && voiceModal && voiceModal.classList.contains('show')) {
                             const currentValAmt = voiceInputAmount ? parseFloat(voiceInputAmount.value) : NaN;
-                            // 若結束時金額尚未解析出，且有字串，主動觸發 Gemini API 解析
+                            // 若結束時金額尚未解析出，且有字串，主動觸發 Gemini API 協助填入（不自動入帳或關窗，等待使用者確認）
                             if (isNaN(currentValAmt) || currentValAmt <= 0) {
                                 parseVoiceWithGeminiApi(lastRecognizedText).then(aiRes => {
                                     if (aiRes && aiRes.amount) {
@@ -7683,14 +7853,9 @@
                                         if (voiceHint) voiceHint.textContent = `✨ AI 智能解析完成${timeStr}：${aiRes.item} $${aiRes.amount}`;
                                     }
                                 });
+                            } else if (voiceHint) {
+                                voiceHint.textContent = (I18N[currentLang] && I18N[currentLang].voiceReadyHint) || "✨ 辨識完成，可點擊上方欄位微調後按「確認記帳」";
                             }
-                            const urlParams = new URLSearchParams();
-                            urlParams.set('item', lastRecognizedText);
-                            window.history.replaceState({}, '', window.location.pathname + '?' + urlParams.toString());
-                            handleVoiceUrlParams();
-                            setTimeout(closeVoiceModal, 1500);
-                        } else {
-                            voiceBtn.classList.remove('is-listening');
                         }
                     };
 
@@ -7783,6 +7948,7 @@
             if (input) input.value = '';
             backdrop.classList.add('show');
         }
+        window.openTravelSplitPopover = openTravelSplitPopover;
 
         function closeTravelSplitPopover() {
             const backdrop = document.getElementById('travel-split-backdrop');
@@ -7893,6 +8059,7 @@
                 console.warn('switchSnapshotForMode error:', e);
             }
         }
+        window.switchSnapshotForMode = switchSnapshotForMode;
 
         function syncUIForMode(mode, isInit = false) {
             switchSnapshotForMode(mode);
@@ -7904,7 +8071,8 @@
                         selectCurrency('to', 'TWD', flags['TWD']);
                     }
                 }
-                setCapsuleCollapsed(false, { animate: !isInit });
+                setCapsuleCollapsed(window.innerWidth <= 520, { animate: !isInit });
+                requestAnimationFrame(() => fitCurrencyLabels());
             }
             renderMainKeyboard();
             if (mode === 'research' && window.GraphCalc && typeof window.GraphCalc.resize === 'function') {

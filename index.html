@@ -30,8 +30,8 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&amp;family=Manrope:wght@200;300;400;500;600&amp;family=Inter:wght@200;300;400;500;600&amp;family=Noto+Sans+TC:wght@300;400;500;700&amp;family=Noto+Serif+TC:wght@600;900&amp;family=Orbitron:wght@500;700;900&amp;family=Rajdhani:wght@600;700&amp;family=ZCOOL+KuaiLe&amp;display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="./style.css?v=20261222h">
-    <link rel="stylesheet" href="./ai-scan.css?v=20260928a">
+    <link rel="stylesheet" href="./style.css?v=20261225g">
+    <link rel="stylesheet" href="./ai-scan.css?v=20261225c">
     <style>
         .key,
         .key-text {
@@ -750,7 +750,7 @@
                 <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
                     <span class="setting-label" data-i18n="aiApiKeyLabel">GEMINI API KEY</span>
                     <div class="ai-key-input-row">
-                        <input type="text" class="ai-apikey-input" id="ai-gemini-key-input" placeholder="請輸入個人 API Key" data-i18n-placeholder="aiApiKeyPlaceholder">
+                        <input type="password" autocomplete="off" class="ai-apikey-input" id="ai-gemini-key-input" placeholder="請輸入個人 API Key" data-i18n-placeholder="aiApiKeyPlaceholder">
                         <button class="ai-apikey-save-btn" id="ai-gemini-key-save" data-i18n="btnDone">SAVE</button>
                     </div>
                     <div class="ai-key-status default" id="ai-gemini-key-status" data-i18n="aiKeyDefaultStatus">🔑 請輸入個人 API Key 以開啓 AI 掃描</div>
@@ -905,7 +905,7 @@
                             <img class="ai-preview-img" id="ai-preview-img" alt="Preview" style="border-radius:14px;transition:filter .4s">
                             <div class="scan-clip"><div class="scan-grid"></div><div class="scan-sweep"></div></div>
                             <i class="scan-corner tl"></i><i class="scan-corner tr"></i><i class="scan-corner bl"></i><i class="scan-corner br"></i>
-                            <span class="scan-tag">AI 辨識中<i>.</i><i>.</i><i>.</i></span>
+                            <span class="scan-tag"><span data-i18n="aiScanningTag">AI 辨識中</span><i>.</i><i>.</i><i>.</i></span>
                         </div>
                     </div>
                 </div>
@@ -924,7 +924,7 @@
                     </div>
                     <div class="ai-thumbs-container" id="ai-thumbs-container">
                         <div class="ai-thumbs-header">
-                            <span id="ai-thumbs-count-label">0 張圖片</span>
+                            <span id="ai-thumbs-count-label" data-i18n="aiZeroImages">0 張圖片</span>
                         </div>
                         <div class="ai-thumbs-grid" id="ai-thumbs-grid"></div>
                     </div>
@@ -940,10 +940,10 @@
                     <div class="ai-thought-box" id="ai-thought-box">
                         <div class="ai-thought-header">
                             <span class="ai-thought-icon">⚡</span>
-                            <span class="ai-thought-title">AI 即時思路與分析</span>
+                            <span class="ai-thought-title" data-i18n="aiThoughtTitle">AI 即時思路與分析</span>
                             <span class="ai-thought-pulse"></span>
                         </div>
-                        <div class="ai-thought-content" id="ai-thought-content">正在等待辨識...</div>
+                        <div class="ai-thought-content" id="ai-thought-content" data-i18n="aiThoughtWaiting">正在等待辨識...</div>
                     </div>
                     <div class="ai-error-box" id="ai-error-box"></div>
                 </div>
@@ -1089,7 +1089,7 @@
                 </div>
                 <div class="alert-title voice-modal-title" data-i18n="voiceModalTitle">語音辨識與手動校正</div>
                 <div class="voice-raw-sentence-box" id="voice-raw-sentence-box">
-                    <span class="voice-raw-label">🗣️ 原句：</span>
+                    <span class="voice-raw-label" data-i18n="voiceRawLabel">🗣️ 原句：</span>
                     <span class="voice-raw-text" id="voice-raw-text">正在聆聽中...</span>
                 </div>
                 <div class="voice-edit-group">
@@ -1130,24 +1130,24 @@
                     </div>
                     <div class="vpick-calendar-days" id="vpick-calendar-days"></div>
                     <div class="vpick-quick-bar">
-                        <button class="vpick-quick-chip" data-offset="-2">前天</button>
-                        <button class="vpick-quick-chip" data-offset="-1">昨天</button>
-                        <button class="vpick-quick-chip active" data-offset="0">今天</button>
+                        <button class="vpick-quick-chip" data-offset="-2" data-i18n="voiceTimeDayBefore">前天</button>
+                        <button class="vpick-quick-chip" data-offset="-1" data-i18n="voiceTimeYesterday">昨天</button>
+                        <button class="vpick-quick-chip active" data-offset="0" data-i18n="voiceTimeToday">今天</button>
                     </div>
                 </div>
 
                 <!-- 🌟 自訂毛玻璃時間彈窗 (Custom Liquid Glass Time Picker) -->
                 <div class="voice-picker-popover" id="voice-time-popover" style="display: none;">
                     <div class="vpick-header">
-                        <span class="vpick-title">選擇記帳時間</span>
+                        <span class="vpick-title" data-i18n="voicePickTimeTitle">選擇記帳時間</span>
                     </div>
                     <div class="vpick-time-scroll-container">
                         <div class="vpick-wheel-lens"></div>
                         <div class="vpick-wheel-mask"></div>
                         <!-- 上午 / 下午 -->
                         <div class="vpick-time-col" id="vpick-time-ampm">
-                            <button class="vpick-time-item" data-val="AM">上午</button>
-                            <button class="vpick-time-item active" data-val="PM">下午</button>
+                            <button class="vpick-time-item" data-val="AM" data-i18n="voiceAm">上午</button>
+                            <button class="vpick-time-item active" data-val="PM" data-i18n="voicePm">下午</button>
                         </div>
                         <!-- 小時 (01-12) -->
                         <div class="vpick-time-col" id="vpick-time-hours"></div>
@@ -1155,8 +1155,8 @@
                         <div class="vpick-time-col" id="vpick-time-minutes"></div>
                     </div>
                     <div class="vpick-quick-bar" style="margin-top: 8px;">
-                        <button class="vpick-quick-chip" id="vpick-time-now">現在時間</button>
-                        <button class="vpick-quick-chip" id="vpick-time-done" style="background:var(--accent-main);color:#fff;font-weight:800;">確定</button>
+                        <button class="vpick-quick-chip" id="vpick-time-now" data-i18n="voiceTimeNow">現在時間</button>
+                        <button class="vpick-quick-chip" id="vpick-time-done" style="background:var(--accent-main);color:#fff;font-weight:800;" data-i18n="voiceBtnOk">確定</button>
                     </div>
                 </div>
                 <div class="modal-category-picker voice-cat-picker" id="voice-category-picker">
@@ -1169,7 +1169,7 @@
                 <div class="alert-btn-row">
                     <div class="alert-btn alert-cancel" id="btn-voice-modal-cancel" data-i18n="btnCancel">取消</div>
                     <div class="alert-btn-divider"></div>
-                    <div class="alert-btn alert-danger" id="btn-voice-modal-confirm" data-i18n="voiceConfirmBtn" style="color:var(--accent-main);text-shadow:0 0 8px rgba(41,182,246,0.6);">確認記帳</div>
+                    <div class="alert-btn alert-primary" id="btn-voice-modal-confirm" data-i18n="voiceConfirmBtn">確認記帳</div>
                 </div>
             </div>
         </div>
@@ -1182,7 +1182,7 @@
                     <div class="alert-glow"></div>
                 </div>
                 <div class="alert-title" style="text-align:center; font-size:16px; margin-bottom:12px; font-weight:700;" data-i18n="aiKeyIntroTitle">AI 票據辨識說明</div>
-                <div class="alert-desc" id="ai-key-intro-desc-box" style="font-size:12.5px; line-height:1.65; color:var(--text-secondary); margin-bottom:16px; white-space:pre-line; text-align:left;" data-i18n="aiKeyIntroDesc">
+                <div class="alert-desc" id="ai-key-intro-desc-box" style="font-size:12.5px; line-height:1.65; color:var(--text-muted); margin-bottom:16px; white-space:pre-line; text-align:left;" data-i18n="aiKeyIntroDesc">
 本功能使用 Google Gemini 進行高速發票與收據辨識。
 
 • 開箱即用：若您未填寫自訂金鑰，系統將自動調用本站提供的共享配額為您辨識。
@@ -1190,7 +1190,7 @@
                 </div>
                 <div class="alert-btn-row" style="display:flex; flex-direction:column; gap:8px; width:100%;">
                     <button class="ai-intro-action-btn primary" id="btn-ai-intro-default" style="width:100%; padding:10px 0; border-radius:10px; background:var(--accent-main, #29b6f6); color:#fff; border:none; font-size:13.5px; font-weight:700; cursor:pointer; transition:transform 0.15s, opacity 0.15s;" data-i18n="aiKeyIntroBtnDefault">使用預設額度繼續</button>
-                    <button class="ai-intro-action-btn secondary" id="btn-ai-intro-setup" style="width:100%; padding:8px 0; border-radius:10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); color:var(--text-main, #fff); font-size:12.5px; cursor:pointer;" data-i18n="aiKeyIntroBtnSetup">前往設定個人金鑰</button>
+                    <button class="ai-intro-action-btn secondary" id="btn-ai-intro-setup" style="width:100%; padding:8px 0; border-radius:10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); color:var(--text-color); font-size:12.5px; cursor:pointer;" data-i18n="aiKeyIntroBtnSetup">前往設定個人金鑰</button>
                 </div>
             </div>
         </div>
@@ -1222,18 +1222,18 @@
     </div>
 
     <script src="./math.min.js"></script>
-    <script src="./i18n.js?v=20261113a"></script>
+    <script src="./i18n.js?v=20261225a"></script>
     <script src="./mode-manager.js?v=20261210g"></script>
-    <script src="./graph-calc.js?v=20261211a"></script>
-    <script src="./liquid-glass.js?v=20261210m"></script>
-    <script src="./script.js?v=20261211a"></script>
-    <script src="./ai-scan.js?v=20261023a"></script>
+    <script src="./graph-calc.js?v=20261225a"></script>
+    <script src="./liquid-glass.js?v=20261225e"></script>
+    <script src="./script.js?v=20261225a"></script>
+    <script src="./ai-scan.js?v=20261225a"></script>
 
     <!-- Firebase Web SDK Compat (CDN) for Google Auth & Cloud Firestore -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    <script src="./firebase-sync.js?v=20261023a"></script>
+    <script src="./firebase-sync.js?v=20261225a"></script>
 </body>
 
 </html>

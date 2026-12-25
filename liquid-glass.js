@@ -943,10 +943,11 @@
                     }
                     sw.dataset.lgSuppressClick = '1';
                     setTimeout(() => { delete sw.dataset.lgSuppressClick; }, 60);
+                    settleLater(16);
                 } else {
                     sw.style.removeProperty('--sw-x');
+                    settleLater(120);
                 }
-                settleLater(340);
             };
 
             sw.addEventListener('pointerdown', (e) => {
@@ -958,7 +959,7 @@
                 lastDragX = e.clientX;
                 baseX = input.checked ? 20 : 0;
                 sw.classList.add('is-liquid-active', 'is-dragging');
-                refresh();
+                if (!thumb.style.getPropertyValue('--lg-backdrop')) refresh();
                 window.addEventListener('pointermove', onPointerMove);
                 window.addEventListener('pointerup', onPointerUp);
                 window.addEventListener('pointercancel', onPointerUp);
@@ -974,8 +975,8 @@
             input.addEventListener('change', () => {
                 if (!dragging) {
                     sw.classList.add('is-liquid-active');
-                    refresh();
-                    settleLater(340);
+                    if (!thumb.style.getPropertyValue('--lg-backdrop')) refresh();
+                    settleLater(140);
                 }
             });
         });
@@ -1005,7 +1006,7 @@
                 if (!glider) return null;
                 clearTimeout(settleTimer);
                 glider.classList.add('is-liquid-lens');
-                refresh();
+                if (!glider.style.getPropertyValue('--lg-backdrop')) refresh();
                 return glider;
             };
 
@@ -1074,7 +1075,7 @@
                         glider.style.transform = `translate3d(${startLeft}px, 0, 0)`;
                     }
                 }
-                settleLensLater(320);
+                settleLensLater(didDrag ? 16 : 110);
             };
 
             selector.addEventListener('pointerdown', (e) => {
@@ -1102,7 +1103,7 @@
                     return;
                 }
                 activateLens();
-                settleLensLater(320);
+                settleLensLater(didDrag ? 16 : 110);
             }, true);
         });
     }

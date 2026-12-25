@@ -146,10 +146,11 @@
 
     // 取得相片辨識品質設定 (全面壓縮尺寸以提升傳輸速度與 AI 辨識成功率)
     function getQualitySetting() {
-        return localStorage.getItem('calc_ai_scan_quality') || 'medium';
+        return localStorage.getItem('bCalc_ai_scan_quality') || localStorage.getItem('calc_ai_scan_quality') || 'medium';
     }
 
     function setQualitySetting(quality) {
+        localStorage.setItem('bCalc_ai_scan_quality', quality);
         localStorage.setItem('calc_ai_scan_quality', quality);
     }
 
@@ -168,7 +169,7 @@
 
     // 取得 Gemini API Key (優先讀取使用者自訂 Key，若未設定則自動啟用預設內建 Key)
     function getGeminiKey() {
-        const customKey = localStorage.getItem('calc_gemini_api_key');
+        const customKey = localStorage.getItem('bCalc_gemini_api_key') || localStorage.getItem('calc_gemini_api_key');
         return (customKey && customKey.trim()) ? customKey.trim() : DEFAULT_GEMINI_KEY;
     }
     window.getGeminiKey = getGeminiKey;
@@ -178,7 +179,8 @@
         const keyInput = document.getElementById('ai-gemini-key-input');
         const keyStatus = document.getElementById('ai-gemini-key-status');
         const keyClearBtn = document.getElementById('ai-gemini-key-clear');
-        const customKey = localStorage.getItem('calc_gemini_api_key');
+        const customKey = localStorage.getItem('bCalc_gemini_api_key') || localStorage.getItem('calc_gemini_api_key');
+        const dict = getDict();
 
         if (keyInput && document.activeElement !== keyInput) {
             keyInput.value = customKey || "";
@@ -186,12 +188,16 @@
 
         if (keyStatus) {
             if (customKey) {
+                const masked = customKey.length > 8
+                    ? `${customKey.slice(0, 4)}••••${customKey.slice(-4)}`
+                    : '••••';
                 keyStatus.className = 'ai-key-status active';
-                keyStatus.textContent = `✅ 已啟用自訂 API Key (${customKey})`;
+                const tpl = dict.aiKeyCustomActiveStatus || '✅ Custom API Key active ({key})';
+                keyStatus.textContent = tpl.replace('{key}', masked);
                 if (keyClearBtn) keyClearBtn.style.display = 'inline-block';
             } else {
                 keyStatus.className = 'ai-key-status active';
-                keyStatus.textContent = '⚡ 已啟用雲端後端安全辨識 (亦可輸入自訂 Key 覆蓋)';
+                keyStatus.textContent = dict.aiKeyCloudActiveStatus || '⚡ Cloud AI security proxy active (or enter custom Key)';
                 if (keyClearBtn) keyClearBtn.style.display = 'none';
             }
         }
@@ -205,17 +211,20 @@
 
         if (keySaveBtn && keyInput) {
             keySaveBtn.addEventListener('click', () => {
+                const dict = getDict();
                 const val = keyInput.value.trim();
                 if (!val) {
-                    alert('請輸入有效的 Gemini API Key');
+                    alert(dict.aiKeyInvalidAlert || 'Please enter a valid Gemini API Key');
                     return;
                 }
+                localStorage.setItem('bCalc_gemini_api_key', val);
                 localStorage.setItem('calc_gemini_api_key', val);
                 updateGeminiKeyUI();
+                const savedMsg = dict.aiKeySavedToast || '✅ Gemini API Key saved!';
                 if (window.showToastMsg) {
-                    window.showToastMsg('✅ Gemini API Key 儲存成功！');
+                    window.showToastMsg(savedMsg);
                 } else {
-                    alert('API Key 儲存成功！');
+                    alert(savedMsg);
                 }
             });
             keyInput.addEventListener('keydown', (e) => {
@@ -228,12 +237,14 @@
 
         if (keyClearBtn) {
             keyClearBtn.addEventListener('click', () => {
+                const dict = getDict();
+                localStorage.removeItem('bCalc_gemini_api_key');
                 localStorage.removeItem('calc_gemini_api_key');
                 localStorage.removeItem('calc_ai_key_intro_seen');
                 if (keyInput) keyInput.value = '';
                 updateGeminiKeyUI();
                 if (window.showToastMsg) {
-                    window.showToastMsg('已清除 API Key');
+                    window.showToastMsg(dict.aiKeyClearedToast || 'API Key cleared');
                 }
             });
         }
@@ -657,7 +668,7 @@
             thumbsGrid.innerHTML = '';
         }
         if (countLabel) {
-            countLabel.textContent = '0 張圖片';
+            countLabel.textContent = getDict().aiZeroImages || '0 Photos';
         }
 
         if (elements.previewImg) {

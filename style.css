@@ -433,13 +433,9 @@
         }
 
         body.light-mode .capsule {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(240, 245, 255, 0.55) 100%);
-            border: 0.5px solid rgba(0, 0, 0, 0.12);
-            box-shadow:
-                0 4px 12px rgba(0, 0, 0, 0.04),
-                0 10px 24px rgba(0, 0, 0, 0.03),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.9),
-                inset 0 -0.5px 0.5px rgba(0, 0, 0, 0.03);
+            background: rgba(255, 255, 255, 0.82);
+            border: 0.5px solid rgba(15, 23, 42, 0.12);
+            box-shadow: none;
         }
 
         /* --- 原地縮放：收合時小膠囊與設定/歷史按鈕居中同列 (X/Y 軸完全對齊) --- */
@@ -486,14 +482,10 @@
         }
 
         body.light-mode .header-area.collapsed .capsule {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(240, 245, 255, 0.55) 100%);
+            background: rgba(255, 255, 255, 0.82);
             color: var(--text-color);
-            border: 0.5px solid rgba(0, 0, 0, 0.12);
-            box-shadow:
-                0 4px 12px rgba(0, 0, 0, 0.04),
-                0 10px 24px rgba(0, 0, 0, 0.03),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.9),
-                inset 0 -0.5px 0.5px rgba(0, 0, 0, 0.03);
+            border: 0.5px solid rgba(15, 23, 42, 0.12);
+            box-shadow: none;
         }
 
         .header-area.collapsed .custom-dropdown {
@@ -595,9 +587,9 @@
         }
 
         body.light-mode .header-area.collapsed .tax-badge {
-            background: rgba(255, 255, 255, 0.65);
-            border: 0.5px solid rgba(0, 0, 0, 0.1);
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04), inset 0 0.5px 0 rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.85);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: none;
         }
 
         .header-area.collapsed .flag-img {
@@ -706,9 +698,9 @@
         }
 
         body.light-mode .dropdown-trigger {
-            background: rgba(255, 255, 255, 0.65);
-            border: 0.5px solid rgba(0, 0, 0, 0.1);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04), inset 0 0.5px 0 rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.85);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: none;
         }
 
         .flag-img {
@@ -847,27 +839,41 @@
             border: none;
             box-shadow:
                 0 0 0 0.75px rgba(0, 0, 0, 0.48),
-                0 6px 16px rgba(0, 0, 0, 0.30);
+                0 6px 16px rgba(0, 0, 0, 0.30),
                 0 2px 8px rgba(0, 0, 0, 0.16),
                 inset 0 0.75px 0 rgba(255, 255, 255, 0.45);
-            transition: transform 0.32s cubic-bezier(0.32, 1.15, 0.32, 1), width 0.28s cubic-bezier(0.32, 1.15, 0.32, 1), scale 0.28s cubic-bezier(0.32, 1.25, 0.32, 1), background 0.2s ease, box-shadow 0.22s ease, opacity 0.2s ease;
+            transition:
+                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                scale 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                background 0.28s ease,
+                box-shadow 0.28s ease,
+                opacity 0.24s ease;
+            will-change: transform, scale, width;
             pointer-events: none;
             z-index: 4;
             transform-origin: center center;
         }
 
         body.light-mode .selector-glider {
-            background: rgba(255, 255, 255, 0.78);
+            background: #ffffff;
             border-color: transparent;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), inset 0 0.75px 0 rgba(255, 255, 255, 0.9);
+            z-index: 1;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.06),
+                0 0 0 0.5px rgba(15, 23, 42, 0.06);
+        }
+
+        body.light-mode .selector-glider::before {
+            opacity: 0;
         }
 
         .selector-glider.is-dragging {
-            transition: scale 0.2s cubic-bezier(0.32, 1.2, 0.32, 1), background 0.15s ease, box-shadow 0.15s ease;
+            transition: scale 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease;
         }
 
         .selector-glider.is-liquid-lens {
-            scale: calc(1.10 * var(--lg-sx, 1)) calc(1.30 * var(--lg-sy, 1));
+            scale: calc(1.06 * var(--lg-sx, 1)) calc(1.16 * var(--lg-sy, 1));
             background: rgba(255, 255, 255, 0.015);
             -webkit-backdrop-filter: var(--lg-backdrop, none);
             backdrop-filter: var(--lg-backdrop, none);
@@ -899,14 +905,16 @@
             text-shadow: 0 0 10px color-mix(in srgb, var(--accent-main) 35%, transparent);
         }
 
+        body.light-mode .selector-btn.active {
+            color: color-mix(in srgb, var(--accent-main) 65%, #0f172a) !important;
+            text-shadow: none !important;
+            font-weight: 800;
+        }
+
         body.light-mode .dropdown-options {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(240, 245, 255, 0.58) 100%);
-            border: 0.5px solid rgba(0, 0, 0, 0.12);
-            box-shadow:
-                0 4px 12px rgba(0, 0, 0, 0.04),
-                0 10px 24px rgba(0, 0, 0, 0.03),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.9),
-                inset 0 -0.5px 0.5px rgba(0, 0, 0, 0.03);
+            background: rgba(255, 255, 255, 0.94);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
         }
 
         #options-from {
@@ -1004,9 +1012,9 @@
         }
 
         body.light-mode .tax-badge {
-            background: rgba(255, 255, 255, 0.65);
-            border: 0.5px solid rgba(0, 0, 0, 0.1);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04), inset 0 0.5px 0 rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.85);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: none;
         }
 
         .tax-badge:active {
@@ -1105,7 +1113,7 @@
             color: #0284c7;
             background: rgba(2, 132, 199, 0.12);
             border-color: rgba(2, 132, 199, 0.35);
-            box-shadow: 0 0 8px rgba(2, 132, 199, 0.25);
+            box-shadow: none;
         }
 
         .trig-mode-indicator {
@@ -1341,13 +1349,10 @@
 
         /* 淺色模式下 Premium Liquid Glass */
         body.light-mode .toast {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(240, 245, 255, 0.75) 100%);
+            background: rgba(255, 255, 255, 0.94);
             color: #0f172a;
-            border: 0.5px solid rgba(0, 0, 0, 0.12);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04),
-                0 10px 24px rgba(0, 0, 0, 0.03),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.9),
-                inset 0 -0.5px 0.5px rgba(0, 0, 0, 0.03);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
             text-shadow: none;
         }
 
@@ -1359,7 +1364,7 @@
             position: relative;
         }
 
-        /* 當設定選單、歷史選單或彈窗開啟時，隱藏計算機數字顯示區與頂部圖示按鈕 (⚙️/🕒)，徹底杜絕透穿干擾 */
+        /* 當設定選單、歷史選單或彈窗開啟時，隱藏計算機數字顯示區與頂部圖示按鈕 (⚙️/🕒) 及模式膠囊，徹底杜絕透穿干擾 */
         .phone-container:has(.overlay-menu.show) .display-container,
         .phone-container:has(.modal-overlay.show) .display-container,
         .phone-container.menu-open .display-container,
@@ -1368,7 +1373,10 @@
         .phone-container.menu-open .action-bar .icon-btn,
         .phone-container:has(.overlay-menu.show) .action-bar .capsule-wrapper,
         .phone-container:has(.modal-overlay.show) .action-bar .capsule-wrapper,
-        .phone-container.menu-open .action-bar .capsule-wrapper {
+        .phone-container.menu-open .action-bar .capsule-wrapper,
+        .phone-container:has(.overlay-menu.show) .action-bar .mode-switcher-wrapper,
+        .phone-container:has(.modal-overlay.show) .action-bar .mode-switcher-wrapper,
+        .phone-container.menu-open .action-bar .mode-switcher-wrapper {
             opacity: 0 !important;
             pointer-events: none !important;
             transition: opacity 0.2s ease;
@@ -1685,7 +1693,7 @@
 
 
         body.light-mode .key {
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), inset 0 0.5px 0.5px rgba(255, 255, 255, 0.85);
+            box-shadow: none !important;
         }
 
         body.light-mode .key:active {
@@ -1748,22 +1756,18 @@
 
         @keyframes surfaceGlossLayerLight {
             0% {
-                opacity: 0.15;
-                box-shadow: inset 0.5px 0.5px 0.5px rgba(255, 255, 255, 0.3);
+                opacity: 0.08;
+                box-shadow: none;
             }
 
             42% {
-                opacity: 0.75;
-                box-shadow:
-                    inset 0.5px 0.5px 1px rgba(255, 255, 255, 0.6),
-                    inset -0.5px -0.5px 1px rgba(0, 0, 0, 0.05),
-                    0 0 8px rgba(0, 150, 255, 0.18),
-                    -0.5px -0.5px 4px rgba(255, 255, 255, 0.25);
+                opacity: 0.35;
+                box-shadow: none;
             }
 
             100% {
-                opacity: 0.15;
-                box-shadow: inset 0.5px 0.5px 0.5px rgba(255, 255, 255, 0.3);
+                opacity: 0.08;
+                box-shadow: none;
             }
         }
 
@@ -1913,11 +1917,8 @@
 
         body.light-mode .jiggle-mode .key:not(.blank),
         body.light-mode .custom-keyboard-grid .key:not(.blank) {
-            border: 0.5px solid rgba(0, 0, 0, 0.18) !important;
-            box-shadow:
-                0 6px 18px rgba(0, 0, 0, 0.12),
-                0 2px 5px rgba(0, 0, 0, 0.06),
-                inset 0 0.5px 0.5px rgba(255, 255, 255, 0.9) !important;
+            border: 0.5px solid rgba(15, 23, 42, 0.14) !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
             backdrop-filter: blur(20px) saturate(180%);
             -webkit-backdrop-filter: blur(20px) saturate(180%);
             animation: surfaceMatteGlossyLight 0.85s infinite ease-in-out,
@@ -2204,9 +2205,9 @@
         }
 
         body.light-mode .custom-grid-container {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(240, 245, 255, 0.58) 100%);
-            border: 0.5px solid rgba(0, 0, 0, 0.12);
-            box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.85), 0 4px 12px rgba(0, 0, 0, 0.04);
+            background: rgba(255, 255, 255, 0.72);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: none;
         }
 
         .custom-keyboard-grid {
@@ -2294,9 +2295,9 @@
         }
 
         body.light-mode .side-pool-section {
-            background: rgba(255, 255, 255, 0.55);
-            border: 0.5px solid rgba(0, 0, 0, 0.1);
-            box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(0, 0, 0, 0.04);
+            background: rgba(255, 255, 255, 0.72);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: none;
         }
 
         .pool-shelf-label {
@@ -2377,9 +2378,9 @@
         }
 
         body.light-mode .pool-section {
-            background: rgba(255, 255, 255, 0.55);
-            border: 0.5px solid rgba(0, 0, 0, 0.1);
-            box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(0, 0, 0, 0.04);
+            background: rgba(255, 255, 255, 0.72);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: none;
         }
 
         .pool-category-tabs {
@@ -2632,9 +2633,9 @@
         }
 
         body.light-mode .overlay-menu {
-            background: rgba(255, 255, 255, 0.35);
-            -webkit-backdrop-filter: blur(16px);
-            backdrop-filter: blur(16px);
+            background: rgba(229, 235, 245, 0.88);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
         }
 
         .overlay-menu.show {
@@ -2682,13 +2683,9 @@
         }
 
         body.light-mode .setting-box {
-            border: 0.5px solid rgba(0, 0, 0, 0.12);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(240, 245, 255, 0.60) 100%);
-            box-shadow:
-                0 4px 14px rgba(0, 0, 0, 0.04),
-                0 10px 24px rgba(0, 0, 0, 0.03),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.95),
-                inset 0 -0.5px 0.5px rgba(0, 0, 0, 0.03);
+            border: 0.5px solid rgba(15, 23, 42, 0.09);
+            background: rgba(255, 255, 255, 0.82);
+            box-shadow: none;
         }
 
         .setting-box::-webkit-scrollbar {
@@ -2779,7 +2776,14 @@
             backdrop-filter: var(--lg-backdrop, none);
             border: none;
             border-radius: 999px;
-            transition: transform 0.32s cubic-bezier(0.32, 1.15, 0.32, 1), width 0.28s cubic-bezier(0.32, 1.15, 0.32, 1), scale 0.28s cubic-bezier(0.32, 1.25, 0.32, 1), background 0.2s ease, box-shadow 0.22s ease;
+            transition:
+                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                scale 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                background 0.28s ease,
+                box-shadow 0.28s ease,
+                opacity 0.24s ease;
+            will-change: transform, scale, width;
             z-index: 4;
             pointer-events: none;
             transform-origin: center center;
@@ -2815,11 +2819,11 @@
         }
 
         .selector-glider.is-dragging {
-            transition: scale 0.2s cubic-bezier(0.32, 1.2, 0.32, 1), background 0.15s ease, box-shadow 0.15s ease;
+            transition: scale 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease;
         }
 
         .selector-glider.is-liquid-lens {
-            scale: calc(1.10 * var(--lg-sx, 1)) calc(1.30 * var(--lg-sy, 1));
+            scale: calc(1.06 * var(--lg-sx, 1)) calc(1.16 * var(--lg-sy, 1));
             background: rgba(255, 255, 255, 0.015);
             -webkit-backdrop-filter: var(--lg-backdrop, none);
             backdrop-filter: var(--lg-backdrop, none);
@@ -2943,12 +2947,9 @@
         }
 
         body.light-mode .custom-color-menu {
-            background: rgba(255, 255, 255, 0.9);
-            border: 0.5px solid rgba(0, 0, 0, 0.06);
-            box-shadow:
-                0 8px 20px rgba(0, 0, 0, 0.05),
-                inset 0 0.5px 1px rgba(255, 255, 255, 0.7),
-                0 0 16px color-mix(in srgb, var(--accent-main) 10%, transparent);
+            background: rgba(255, 255, 255, 0.92);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: none;
         }
 
         .custom-color-menu.show {
@@ -2977,8 +2978,8 @@
         }
 
         body.light-mode .color-field {
-            border: 0.5px solid rgba(0, 0, 0, 0.06);
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25), 0 4px 8px rgba(0, 0, 0, 0.06);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: none;
         }
 
         .color-field-white {
@@ -3253,7 +3254,14 @@
             background: #ffffff;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
             transform: translate3d(var(--sw-x, 0px), 0, 0) scaleX(var(--sw-sx, 1));
-            transition: transform 0.34s cubic-bezier(0.32, 1.15, 0.32, 1), width 0.28s cubic-bezier(0.32, 1.2, 0.32, 1), height 0.28s cubic-bezier(0.32, 1.2, 0.32, 1), left 0.28s ease, bottom 0.28s ease, background 0.2s ease, box-shadow 0.22s ease;
+            transition:
+                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                background 0.26s ease,
+                box-shadow 0.26s ease;
             pointer-events: none;
             z-index: 3;
         }
@@ -3275,17 +3283,17 @@
         }
 
         label.switch.is-liquid-active .lg-switch-thumb {
-            width: 34px;
-            height: 30px;
-            left: -5px;
-            bottom: -3px;
+            width: 28px;
+            height: 24px;
+            left: -2px;
+            bottom: 0px;
             background: radial-gradient(85% 65% at 50% 12%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.025) 58%, transparent 100%);
             -webkit-backdrop-filter: var(--lg-backdrop, none);
             backdrop-filter: var(--lg-backdrop, none);
             border: none;
             box-shadow:
                 0 0 0 0.75px rgba(0, 0, 0, 0.48),
-                0 8px 20px rgba(0, 0, 0, 0.34);
+                0 8px 20px rgba(0, 0, 0, 0.34),
                 inset 0 0.75px 0 rgba(255, 255, 255, 0.52),
                 inset 0 -0.5px 0 rgba(255, 255, 255, 0.20);
         }
@@ -3463,16 +3471,18 @@
         }
 
         body.light-mode .category-bubble {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 245, 255, 0.90) 100%);
-            border: 0.5px solid rgba(0, 0, 0, 0.12);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.94);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
         }
 
-        /* 顯示即時分類氣泡時，頂部幣別膠囊與左右按鈕柔和隱藏讓位 */
+        /* 顯示即時分類氣泡時，頂部幣別膠囊、模式膠囊與左右按鈕柔和隱藏讓位 */
         .action-bar:has(.category-bubble.show) .capsule-wrapper,
         .action-bar:has(.category-bubble.show) .icon-btn,
+        .action-bar:has(.category-bubble.show) .mode-switcher-wrapper,
         .header-area.bubble-active .capsule-wrapper,
-        .header-area.bubble-active .icon-btn {
+        .header-area.bubble-active .icon-btn,
+        .header-area.bubble-active .mode-switcher-wrapper {
             opacity: 0 !important;
             pointer-events: none !important;
             transition: opacity 0.2s ease;
@@ -3689,13 +3699,9 @@
         }
 
         body.light-mode .history-item {
-            border: 0.5px solid rgba(0, 0, 0, 0.1);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(240, 245, 255, 0.55) 100%);
-            box-shadow:
-                0 2px 4px rgba(0, 0, 0, 0.04),
-                0 6px 14px rgba(0, 0, 0, 0.04),
-                inset 0 0.5px 0px rgba(255, 255, 255, 0.85),
-                inset 0 0 6px rgba(0, 0, 0, 0.03);
+            border: 0.5px solid rgba(15, 23, 42, 0.09);
+            background: rgba(255, 255, 255, 0.78);
+            box-shadow: none;
         }
 
         body.light-mode .history-item:active {
@@ -4068,9 +4074,9 @@
         }
 
         body.light-mode .modal-cat-chip {
-            background: rgba(0, 0, 0, 0.04);
-            border-color: rgba(0, 0, 0, 0.08);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04), inset 0 0.5px 0 rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.78);
+            border: 0.5px solid rgba(15, 23, 42, 0.09);
+            box-shadow: none;
         }
 
         .modal-overlay {
@@ -4141,13 +4147,11 @@
         }
 
         body.light-mode .modal-card {
-            border-top: 0.5px solid rgba(255, 255, 255, 0.95);
-            border-left: 0.5px solid rgba(0, 0, 0, 0.08);
-            border-right: 0.5px solid rgba(0, 0, 0, 0.08);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(245, 248, 255, 0.68) 100%);
-            box-shadow:
-                0 -10px 30px rgba(0, 0, 0, 0.12),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.95);
+            border-top: 0.5px solid rgba(15, 23, 42, 0.10);
+            border-left: 0.5px solid rgba(15, 23, 42, 0.06);
+            border-right: 0.5px solid rgba(15, 23, 42, 0.06);
+            background: rgba(248, 250, 252, 0.95);
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
         }
 
         body.light-mode .modal-card::before {
@@ -4265,17 +4269,13 @@
 
         /* Light Mode Liquid Glass Modals */
         body.light-mode .modal-btn {
-            background:
-                linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(245, 248, 255, 0.55) 100%);
-            border: 0.5px solid rgba(0, 0, 0, 0.08);
-            box-shadow:
-                0 2px 8px rgba(0, 0, 0, 0.04),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.95),
-                inset 0 -0.5px 0.5px rgba(0, 0, 0, 0.03);
+            background: rgba(255, 255, 255, 0.82);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: none;
         }
 
         body.light-mode .modal-btn:hover {
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.95);
         }
 
         body.light-mode .modal-btn:active {
@@ -4285,18 +4285,16 @@
         body.light-mode .modal-btn.danger {
             color: #ffffff;
             background: linear-gradient(135deg, #ef5350 0%, #e53935 100%);
-            border: 0.5px solid rgba(229, 57, 53, 0.5);
-            box-shadow:
-                0 4px 14px rgba(239, 83, 80, 0.3),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.4);
+            border: 0.5px solid rgba(229, 57, 53, 0.45);
+            box-shadow: none;
             text-shadow: none;
         }
 
         body.light-mode .modal-btn.cancel {
             color: #333333;
-            background: rgba(0, 0, 0, 0.05);
-            border: 0.5px solid rgba(0, 0, 0, 0.08);
-            box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.7);
+            background: rgba(15, 23, 42, 0.06);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: none;
         }
 
         /* ════════════════════════════════════════════════
@@ -4489,57 +4487,50 @@
             background: linear-gradient(135deg, rgba(220, 50, 47, 0.95) 0%, rgba(200, 35, 32, 1) 100%);
         }
 
+        .alert-primary {
+            color: #041019;
+            background: linear-gradient(135deg, var(--accent-main) 0%, color-mix(in srgb, var(--accent-main) 82%, #0284c7) 100%);
+            border-color: color-mix(in srgb, var(--accent-main) 65%, #ffffff);
+            box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-main) 40%, transparent), inset 0 0.5px 0 rgba(255, 255, 255, 0.55);
+            font-weight: 800;
+        }
+
+        body.light-mode .alert-primary {
+            color: #ffffff;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--accent-main) 88%, #0369a1) 0%, color-mix(in srgb, var(--accent-main) 72%, #0f172a) 100%);
+            border-color: color-mix(in srgb, var(--accent-main) 75%, #0369a1);
+            box-shadow: none;
+        }
+
         /* Light Mode */
         body.light-mode .alert-card {
-            background: linear-gradient(160deg,
-                    rgba(255, 255, 255, 0.78) 0%,
-                    rgba(240, 244, 255, 0.82) 100%);
-            border: 0.5px solid rgba(255, 255, 255, 0.6);
-            box-shadow:
-                0 24px 60px rgba(0, 0, 0, 0.15),
-                0 6px 18px rgba(0, 0, 0, 0.08),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.95);
+            border: 0.5px solid rgba(15, 23, 42, 0.10);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
         }
 
         body.light-mode .alert-cancel {
             color: #333333;
-            background: rgba(0, 0, 0, 0.06);
-            border-color: rgba(0, 0, 0, 0.1);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05), inset 0 0.5px 0 rgba(255, 255, 255, 0.8);
+            background: rgba(15, 23, 42, 0.06);
+            border-color: rgba(15, 23, 42, 0.10);
+            box-shadow: none;
         }
 
         body.light-mode .alert-cancel:hover {
-            background: rgba(0, 0, 0, 0.1);
+            background: rgba(15, 23, 42, 0.10);
         }
 
         body.light-mode .alert-danger {
             color: #ffffff;
             background: linear-gradient(135deg, #ef5350 0%, #e53935 100%);
-            border-color: rgba(229, 57, 53, 0.5);
-            box-shadow: 0 4px 14px rgba(239, 83, 80, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.4);
+            border-color: rgba(229, 57, 53, 0.45);
+            box-shadow: none;
         }
 
         body.light-mode .alert-btn-row,
         body.light-mode .alert-btn-divider {
             border-color: rgba(0, 0, 0, 0.1);
             background-color: transparent;
-        }
-
-        body.light-mode .alert-cancel {
-            color: rgba(60, 70, 100, 0.8);
-        }
-
-        body.light-mode .alert-danger {
-            color: #d32f2f;
-            text-shadow: none;
-        }
-
-        body.light-mode .alert-cancel:active {
-            background: rgba(0, 0, 0, 0.04);
-        }
-
-        body.light-mode .alert-danger:active {
-            background: rgba(211, 47, 47, 0.06);
         }
 
         /* 🎙️ 語音辨識實時對話框 Modal 樣式 (Apple Liquid Glass 高級流體玻璃風格) */
@@ -4615,9 +4606,9 @@
         }
 
         body.light-mode .voice-input-row {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(240, 245, 255, 0.6) 100%);
-            border: 0.5px solid rgba(0, 0, 0, 0.12);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.82);
+            border: 0.5px solid rgba(15, 23, 42, 0.12);
+            box-shadow: none;
         }
 
         .voice-input-label {
@@ -4704,9 +4695,9 @@
         }
 
         body.light-mode .voice-cat-chip {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(235, 240, 250, 0.6) 100%);
-            border: 0.5px solid rgba(0, 0, 0, 0.12);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), inset 0 0.5px 0 rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.82);
+            border: 0.5px solid rgba(15, 23, 42, 0.12);
+            box-shadow: none;
         }
 
         .voice-cat-chip.active {
@@ -4818,12 +4809,9 @@
         }
 
         body.light-mode .voice-picker-popover {
-            background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 245, 255, 0.96) 100%);
-            border: 0.5px solid rgba(0, 0, 0, 0.14);
-            box-shadow:
-                0 20px 48px rgba(0, 0, 0, 0.15),
-                0 6px 16px rgba(0, 0, 0, 0.08),
-                inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.96);
+            border: 0.5px solid rgba(15, 23, 42, 0.12);
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
         }
 
         @keyframes vpickFadeIn {
@@ -5180,13 +5168,9 @@
 
         body.light-mode .done-btn,
         body.light-mode .clear-btn {
-            border: 0.5px solid rgba(0, 0, 0, 0.12);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(240, 245, 255, 0.42) 100%);
-            box-shadow:
-                0 2px 4px rgba(0, 0, 0, 0.04),
-                0 6px 16px rgba(0, 0, 0, 0.05),
-                inset 0 0.5px 0px rgba(255, 255, 255, 0.9),
-                inset 0 0 6px rgba(0, 0, 0, 0.03);
+            border: 0.5px solid rgba(15, 23, 42, 0.12);
+            background: rgba(255, 255, 255, 0.78);
+            box-shadow: none;
         }
 
         .share-btn {
@@ -5219,13 +5203,9 @@
         }
 
         body.light-mode .share-btn {
-            border: 0.5px solid rgba(0, 0, 0, 0.12);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(240, 245, 255, 0.58) 100%);
-            box-shadow:
-                0 2px 4px rgba(0, 0, 0, 0.04),
-                0 6px 16px rgba(0, 0, 0, 0.05),
-                inset 0 0.5px 0px rgba(255, 255, 255, 0.9),
-                inset 0 0 6px rgba(0, 0, 0, 0.03);
+            border: 0.5px solid rgba(15, 23, 42, 0.12);
+            background: rgba(255, 255, 255, 0.78);
+            box-shadow: none;
         }
 
         /* 🚀 PWA Update Notification Banner */
@@ -5282,9 +5262,9 @@
         }
 
         body.light-mode .pwa-update-banner {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 245, 255, 0.88) 100%);
-            border: 0.5px solid rgba(0, 0, 0, 0.15);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), inset 0 0.5px 0 rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.95);
+            border: 0.5px solid rgba(15, 23, 42, 0.12);
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
         }
 
         /* ==========================================================================
@@ -6288,7 +6268,7 @@
            觸發條件：高度小於等於 560px 且呈直向/方塊比例（W/H <= 3/2）。
            排版特點：頂部膠囊收縮為 32px，按鍵保持標準正圓形貼底排版，數字列於上方空白處垂直置中，選單與彈窗超緊湊適應。
            ========================================================================== */
-        @media (max-height: 560px) and (max-aspect-ratio: 9/11) {
+        @media (min-height: 421px) and (max-height: 560px) and (max-aspect-ratio: 9/11) {
             :root {
                 --capsule-height: 30px;
                 --capsule-padding-y: 2px;
@@ -6534,8 +6514,9 @@
         }
 
         body.light-mode .ios-prompt-card {
-            background: rgba(255, 255, 255, 0.92);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), inset 0 0.5px 0.5px rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(15, 23, 42, 0.12);
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
         }
 
         .ios-prompt-header {
@@ -6855,9 +6836,9 @@
         }
 
         body.light-mode .history-summary-card {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(240, 245, 255, 0.75) 100%);
-            border-color: rgba(0, 0, 0, 0.1);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.78);
+            border: 0.5px solid rgba(15, 23, 42, 0.09);
+            box-shadow: none;
         }
 
         .summary-info-col {
@@ -6927,9 +6908,9 @@
         }
 
         body.light-mode .ios-prompt-card {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 245, 255, 0.92) 100%);
-            border-color: rgba(0, 0, 0, 0.12);
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15), inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(15, 23, 42, 0.12);
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
         }
 
         .ios-prompt-header {
@@ -7747,9 +7728,9 @@ body.light-mode .excel-choose-folder-btn {
 }
 
 body.light-mode .mode-switcher-pill {
-    background: var(--capsule-glass-bg);
-    border: var(--capsule-border);
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    background: rgba(255, 255, 255, 0.78);
+    border: 0.5px solid rgba(15, 23, 42, 0.12);
+    box-shadow: none;
     color: #0f172a;
 }
 
@@ -7839,17 +7820,9 @@ body.light-mode .mode-switcher-pill {
 }
 
 body.light-mode .mode-popover {
-    background: radial-gradient(
-        120% 100% at var(--lg-mx, 30%) var(--lg-my, 15%),
-        rgba(255, 255, 255, 0.26) 0%,
-        rgba(255, 255, 255, 0.12) 55%,
-        rgba(255, 255, 255, 0.08) 100%
-    );
-    box-shadow:
-        0 18px 40px rgba(15, 23, 42, 0.14),
-        0 4px 12px rgba(15, 23, 42, 0.06),
-        inset 0 1px 1px rgba(255, 255, 255, 0.92),
-        inset 0 -1px 1px rgba(15, 23, 42, 0.08);
+    background: rgba(255, 255, 255, 0.92);
+    border: 0.5px solid rgba(15, 23, 42, 0.10);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
 }
 
 .mode-popover-item {
@@ -7923,7 +7896,7 @@ body.light-mode .mode-popover-item:hover {
 body.light-mode .mode-popover-item.active {
     background: rgba(15, 23, 42, 0.075);
     border-color: transparent;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 0.75px 0 rgba(255, 255, 255, 0.8);
+    box-shadow: none;
 }
 
 .mode-popover.open .mode-popover-item:active {
@@ -8017,12 +7990,8 @@ body[data-bcalc-mode="general"] #btn-voice-rec {
 
 /* ==========================================================================
    Travel Mode UI Adjustments
+   (#btn-voice-rec & #tax-btn are intentionally visible ONLY in travel mode)
    ========================================================================== */
-body[data-bcalc-mode="travel"] #tax-btn,
-body[data-bcalc-mode="travel"] #btn-voice-rec {
-    display: none !important;
-}
-
 body[data-bcalc-mode="travel"] .action-bar {
     grid-template-columns: auto minmax(0, 1fr) auto;
 }
@@ -8032,8 +8001,44 @@ body[data-bcalc-mode="travel"] #capsule-wrapper {
     overflow: hidden;
 }
 
+.phone-container.dropdown-open #capsule-wrapper {
+    overflow: visible !important;
+}
+
 body[data-bcalc-mode="travel"] #btn-ai-scan {
     color: var(--accent-main);
+}
+
+@media (max-width: 520px) {
+    body[data-bcalc-mode="travel"] .header-area {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    body[data-bcalc-mode="travel"] .action-bar {
+        gap: 2px;
+    }
+
+    body[data-bcalc-mode="travel"] .action-bar .icon-btn {
+        width: 36px;
+    }
+
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #capsule-wrapper {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        width: auto;
+        max-width: calc(100% - 80px);
+        z-index: 55;
+        overflow: visible;
+    }
+
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #btn-voice-rec,
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #mode-switcher-wrapper,
+    body[data-bcalc-mode="travel"] .header-area:not(.collapsed) #btn-ai-scan {
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
 }
 
 /* Travel AA Split (÷N) Popover */
@@ -8080,8 +8085,9 @@ body[data-bcalc-mode="travel"] #btn-ai-scan {
 }
 
 body.light-mode .travel-split-popover {
-    background: rgba(255, 255, 255, 0.58);
-    border: 0.5px solid rgba(15, 23, 42, 0.15);
+    background: rgba(255, 255, 255, 0.94);
+    border: 0.5px solid rgba(15, 23, 42, 0.12);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
 }
 
 .travel-split-title {
@@ -8270,6 +8276,29 @@ body.light-mode .graph-tool-btn:hover {
     max-height: 76px;
     overflow-y: auto;
     flex-shrink: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.graph-fn-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.graph-fn-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.graph-fn-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+}
+
+body.light-mode .graph-fn-list {
+    scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
+}
+
+body.light-mode .graph-fn-list::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.18);
 }
 
 .graph-fn-row {
@@ -8887,30 +8916,38 @@ body.light-mode .graph-trace-readout {
    Travel & Research Key Text Sizing (High Specificity to Prevent Overflow)
    ========================================================================== */
 body .keyboard .key[data-key-id="travel_to_twd"] .key-text,
+body .keyboard .key.cyan.small-text[data-key-id="travel_to_twd"] .key-text,
 body .custom-keyboard-grid .key[data-key-id="travel_to_twd"] .key-text,
-body .pool-key-item .key[data-key-id="travel_to_twd"] .key-text {
-    font-size: 17cqmin !important;
-    font-size: 17cqi !important;
+body .custom-keyboard-grid .key.cyan.small-text[data-key-id="travel_to_twd"] .key-text,
+body .pool-key-item .key[data-key-id="travel_to_twd"] .key-text,
+body .pool-key-item .key.cyan.small-text[data-key-id="travel_to_twd"] .key-text {
+    font-size: 22cqmin !important;
+    font-size: 22cqi !important;
     font-weight: 800;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.04em;
     white-space: nowrap;
 }
 
 body .keyboard .key[data-key-id="travel_tip_10"] .key-text,
+body .keyboard .key.cyan.small-text[data-key-id="travel_tip_10"] .key-text,
 body .custom-keyboard-grid .key[data-key-id="travel_tip_10"] .key-text,
-body .pool-key-item .key[data-key-id="travel_tip_10"] .key-text {
-    font-size: 19cqmin !important;
-    font-size: 19cqi !important;
+body .custom-keyboard-grid .key.cyan.small-text[data-key-id="travel_tip_10"] .key-text,
+body .pool-key-item .key[data-key-id="travel_tip_10"] .key-text,
+body .pool-key-item .key.cyan.small-text[data-key-id="travel_tip_10"] .key-text {
+    font-size: 25cqmin !important;
+    font-size: 25cqi !important;
     font-weight: 800;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.04em;
     white-space: nowrap;
 }
 
 body .keyboard .key[data-key-id="travel_split_n"] .key-text,
+body .keyboard .key.cyan.small-text[data-key-id="travel_split_n"] .key-text,
 body .custom-keyboard-grid .key[data-key-id="travel_split_n"] .key-text,
-body .pool-key-item .key[data-key-id="travel_split_n"] .key-text {
+body .custom-keyboard-grid .key.cyan.small-text[data-key-id="travel_split_n"] .key-text,
+body .pool-key-item .key[data-key-id="travel_split_n"] .key-text,
+body .pool-key-item .key.cyan.small-text[data-key-id="travel_split_n"] .key-text {
     font-size: 34cqmin !important;
-    font-size: 34cqi !important;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -8989,9 +9026,7 @@ body[data-bcalc-mode="research"] #graph-keyboard-wrap {
 body.light-mode .graph-kb-tabs {
     background: rgba(15, 23, 42, 0.075);
     border-color: rgba(15, 23, 42, 0.10);
-    box-shadow:
-        inset 0 1px 2px rgba(15, 23, 42, 0.06),
-        0 1px 0 rgba(255, 255, 255, 0.8);
+    box-shadow: none;
 }
 
 .graph-kb-slider {
@@ -9046,11 +9081,11 @@ body.light-mode .graph-kb-tabs {
 }
 
 body.light-mode .graph-kb-slider {
-    background: rgba(255, 255, 255, 0.78);
+    background: #ffffff;
     border-color: transparent;
     box-shadow:
-        0 2px 8px rgba(15, 23, 42, 0.08),
-        inset 0 0.75px 0 rgba(255, 255, 255, 0.92);
+        0 1px 2px rgba(15, 23, 42, 0.06),
+        0 0 0 0.5px rgba(15, 23, 42, 0.06);
 }
 
 .graph-kb-slider.is-dragging {
@@ -9229,17 +9264,17 @@ body.light-mode .graph-kb-tab-hi {
 }
 
 #graph-keyboard-wrap .graph-kb-key .key-text {
-    font-size: clamp(22px, calc(var(--gkb-size) * 0.72), 58px) !important;
+    font-size: clamp(11px, calc(var(--gkb-size) * 0.72), 58px) !important;
     font-weight: 600;
     line-height: 1;
 }
 
 #graph-keyboard-wrap .graph-kb-key.gkb-duo .key-text {
-    font-size: clamp(18px, calc(var(--gkb-size) * 0.56), 44px) !important;
+    font-size: clamp(10px, calc(var(--gkb-size) * 0.56), 44px) !important;
 }
 
 #graph-keyboard-wrap .graph-kb-key.gkb-multi .key-text {
-    font-size: clamp(15px, calc(var(--gkb-size) * 0.42), 32px) !important;
+    font-size: clamp(9px, calc(var(--gkb-size) * 0.42), 32px) !important;
 }
 
 .graph-color-popover {
@@ -9282,9 +9317,10 @@ body.light-mode .graph-kb-tab-hi {
 }
 .graph-settings-panel[hidden], .graph-settings-panel [hidden] { display: none !important; }
 body.light-mode .graph-settings-panel {
-    background: rgba(255, 255, 255, 0.56);
+    background: rgba(255, 255, 255, 0.94);
     color: #0f172a;
-    border-color: rgba(15, 23, 42, 0.16);
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
     text-shadow: none;
 }
 .gsp-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
@@ -9325,4 +9361,333 @@ body.light-mode .gsp-table th, body.light-mode .gsp-table td { border-color: rgb
 .graph-kb-tabs,
 .graph-kb-tabs * {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+/* ==========================================================================
+   Light Mode De-Shadowing & Dark-Leak Reset (Crisp Native Apple/iOS Look)
+   ========================================================================== */
+body.light-mode .overlay-title,
+body.light-mode .custom-hint-badge,
+body.light-mode .color-swatch.custom-btn.active,
+body.light-mode .modal-title.danger-title,
+body.light-mode .alert-title.danger-title,
+body.light-mode .voice-modal-title,
+body.light-mode .vpick-time-item.active,
+body.light-mode .mode-popover-item {
+    text-shadow: none !important;
+}
+
+body.light-mode .icon-btn svg,
+body.light-mode .history-btn.has-history svg,
+body.light-mode .voice-rec-btn svg,
+body.light-mode .voice-rec-btn:hover svg,
+body.light-mode .voice-rec-btn:active svg,
+body.light-mode .voice-rec-btn.is-listening svg,
+body.light-mode .alert-icon,
+body.light-mode .voice-wave-icon {
+    filter: none !important;
+}
+
+body.light-mode .alert-glow {
+    display: none !important;
+}
+
+body.light-mode .mode-popover::before,
+body.light-mode .graph-kb-slider::before {
+    opacity: 0 !important;
+}
+
+/* Crisp Hairline Borders on Keys (Replaces Removed Shadows) */
+body.light-mode .key:not(.blank):not(.equal):not(.cyan):not(.red-back):not(.accent-mem):not(.accent-util) {
+    border: 0.5px solid rgba(15, 23, 42, 0.08);
+}
+
+body.light-mode .key.operator {
+    border: 0.5px solid rgba(15, 23, 42, 0.10);
+}
+
+body.light-mode .key.equal {
+    border-color: transparent;
+}
+
+body.light-mode .key.accent-mem {
+    color: #6d28d9;
+    border-color: rgba(109, 40, 217, 0.25);
+}
+
+body.light-mode .key.accent-util {
+    color: #b45309;
+    border-color: rgba(180, 83, 9, 0.25);
+}
+
+body.light-mode .key.is-dragging {
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14) !important;
+    border: 0.5px solid rgba(15, 23, 42, 0.16) !important;
+}
+
+body.light-mode .key.is-dragging.is-dropping {
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+}
+
+body.light-mode .grid-slot-indicator {
+    box-shadow: none !important;
+}
+
+/* Base Dark-Mode Shadows Leaking into Light Mode */
+body.light-mode .option-selector,
+body.light-mode .flag-img,
+body.light-mode .header-area.collapsed .flag-img,
+body.light-mode .tax-badge::after,
+body.light-mode .trig-mode-indicator.rad,
+body.light-mode .formula-cursor,
+body.light-mode .refresh-btn,
+body.light-mode .refresh-btn:active,
+body.light-mode .undo-redo-btn,
+body.light-mode .color-swatch,
+body.light-mode .hue-slider-container,
+body.light-mode .pool-section.is-drop-active,
+body.light-mode .side-pool-section.is-drop-active,
+body.light-mode .cat-chip:active,
+body.light-mode .cat-chip.active,
+body.light-mode .history-tab-btn.active,
+body.light-mode .history-tab-btn[data-mode="business"].active,
+body.light-mode .history-item:active,
+body.light-mode .modal-cat-chip:active,
+body.light-mode .modal-cat-chip.active,
+body.light-mode .modal-btn:active,
+body.light-mode .modal-btn.danger:hover,
+body.light-mode .modal-btn.danger:active,
+body.light-mode .alert-btn,
+body.light-mode .alert-danger:hover,
+body.light-mode .voice-input-row:focus-within,
+body.light-mode .voice-currency-tag,
+body.light-mode .voice-cat-chip.active,
+body.light-mode .vpick-day.active,
+body.light-mode .vpick-wheel-lens,
+body.light-mode .done-btn:active,
+body.light-mode .clear-btn:active,
+body.light-mode .share-btn:active,
+body.light-mode .ios-prompt-icon,
+body.light-mode #custom-keyboard-grid .key.blank,
+body.light-mode .snapshot-chip.active,
+body.light-mode .cloud-avatar-circle,
+body.light-mode .cloud-avatar-circle:hover,
+body.light-mode .cloud-avatar-circle:active,
+body.light-mode .online-sync-dot,
+body.light-mode .online-sync-dot.syncing,
+body.light-mode .excel-chip.active,
+body.light-mode .excel-name-input:focus,
+body.light-mode .lg-range-fill {
+    box-shadow: none !important;
+}
+
+body.light-mode .refresh-btn {
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+body.light-mode .cloud-avatar-circle {
+    background: rgba(255, 255, 255, 0.75);
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+body.light-mode .online-sync-dot {
+    border-color: #ffffff;
+}
+
+body.light-mode .travel-split-chip,
+body.light-mode .travel-split-input {
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+body.light-mode .graph-color-popover {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+/* Micro-Thumbs & Active Lens States */
+body.light-mode .slider:before,
+body.light-mode .lg-switch-thumb,
+body.light-mode .lg-range-thumb {
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 0 0 0.5px rgba(15, 23, 42, 0.06);
+}
+
+body.light-mode .selector-glider.is-liquid-lens,
+body.light-mode .graph-kb-slider.is-liquid-lens,
+body.light-mode label.switch.is-liquid-active .lg-switch-thumb,
+body.light-mode .lg-range.is-liquid-active .lg-range-thumb,
+body.light-mode .hue-slider-container:active .hue-slider-handle,
+body.light-mode .hue-slider-handle.is-liquid-active {
+    background: radial-gradient(85% 65% at 50% 12%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 58%, transparent 100%) !important;
+    -webkit-backdrop-filter: var(--lg-backdrop, none);
+    backdrop-filter: var(--lg-backdrop, none);
+    border: none;
+    box-shadow:
+        0 0 0 0.5px rgba(15, 23, 42, 0.14),
+        0 3px 10px rgba(15, 23, 42, 0.08),
+        inset 0 0.75px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -0.5px 0 rgba(15, 23, 42, 0.08) !important;
+}
+
+body.light-mode .selector-glider.is-liquid-lens {
+    z-index: 4;
+}
+
+body.light-mode .selector-glider.is-liquid-lens::before,
+body.light-mode .graph-kb-slider.is-liquid-lens::before {
+    opacity: 0.75 !important;
+}
+
+body.light-mode .color-field-handle,
+body.light-mode .color-field:active .color-field-handle,
+body.light-mode .hue-slider-handle {
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.24) !important;
+}
+
+@media (min-aspect-ratio: 3/2) {
+    body.light-mode .phone-container {
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+}
+
+/* ==========================================================================
+   Tuned Liquid Glass Keys (Matches .selector-glider Dome + Conic Specular Rim)
+   Pure GPU-friendly gradients/masks — zero heavy per-key SVG backdrop filters
+   ========================================================================== */
+.key:not(.blank),
+.graph-abc-key,
+.done-btn,
+.clear-btn,
+.share-btn,
+.refresh-btn,
+.undo-redo-btn,
+.modal-btn,
+.alert-btn {
+    position: relative;
+    border: none !important;
+    background-image: radial-gradient(
+        85% 65% at 50% 12%,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.025) 58%,
+        transparent 100%
+    );
+    box-shadow:
+        0 0 0 0.75px rgba(0, 0, 0, 0.48),
+        0 6px 16px rgba(0, 0, 0, 0.30),
+        0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.key:not(.blank) > .key-text,
+.key:not(.blank) > svg {
+    position: relative;
+    z-index: 2;
+}
+
+.key:not(.blank)::before,
+.graph-abc-key::before,
+.done-btn::before,
+.clear-btn::before,
+.share-btn::before,
+.refresh-btn::before,
+.undo-redo-btn::before,
+.modal-btn::before,
+.alert-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0.5px;
+    border-radius: inherit;
+    padding: 0.75px;
+    background: conic-gradient(
+        from 315deg,
+        rgba(255, 255, 255, 0.76) 0deg,
+        rgba(255, 255, 255, 0.14) 32deg,
+        rgba(255, 255, 255, 0.0) 68deg,
+        rgba(255, 255, 255, 0.0) 112deg,
+        rgba(255, 255, 255, 0.12) 148deg,
+        rgba(255, 255, 255, 0.56) 180deg,
+        rgba(255, 255, 255, 0.12) 212deg,
+        rgba(255, 255, 255, 0.0) 248deg,
+        rgba(255, 255, 255, 0.0) 292deg,
+        rgba(255, 255, 255, 0.14) 328deg,
+        rgba(255, 255, 255, 0.76) 360deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.key.equal {
+    box-shadow:
+        0 0 0 0.75px rgba(0, 0, 0, 0.35),
+        0 6px 18px color-mix(in srgb, var(--accent-main) 38%, transparent);
+}
+
+.key:not(.blank):active,
+.graph-abc-key:active,
+.done-btn:active,
+.clear-btn:active,
+.share-btn:active,
+.refresh-btn:active,
+.undo-redo-btn:active,
+.modal-btn:active,
+.alert-btn:active {
+    box-shadow:
+        0 0 0 0.75px rgba(0, 0, 0, 0.52),
+        0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+body.light-mode .key:not(.blank),
+body.light-mode .graph-abc-key,
+body.light-mode .done-btn,
+body.light-mode .clear-btn,
+body.light-mode .share-btn,
+body.light-mode .refresh-btn,
+body.light-mode .undo-redo-btn,
+body.light-mode .modal-btn,
+body.light-mode .alert-btn {
+    border: none !important;
+    background-image: radial-gradient(
+        85% 65% at 50% 12%,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(255, 255, 255, 0.16) 58%,
+        transparent 100%
+    );
+    box-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.11) !important;
+}
+
+body.light-mode .key.equal {
+    background-image: radial-gradient(
+        85% 65% at 50% 12%,
+        rgba(255, 255, 255, 0.32) 0%,
+        rgba(255, 255, 255, 0.06) 58%,
+        transparent 100%
+    );
+    box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--accent-main) 65%, #0f172a) !important;
+}
+
+body.light-mode .key:not(.blank)::before,
+body.light-mode .graph-abc-key::before,
+body.light-mode .done-btn::before,
+body.light-mode .clear-btn::before,
+body.light-mode .share-btn::before,
+body.light-mode .refresh-btn::before,
+body.light-mode .undo-redo-btn::before,
+body.light-mode .modal-btn::before,
+body.light-mode .alert-btn::before {
+    background: conic-gradient(
+        from 315deg,
+        rgba(255, 255, 255, 0.96) 0deg,
+        rgba(255, 255, 255, 0.30) 32deg,
+        rgba(15, 23, 42, 0.06) 68deg,
+        rgba(15, 23, 42, 0.06) 112deg,
+        rgba(255, 255, 255, 0.28) 148deg,
+        rgba(255, 255, 255, 0.85) 180deg,
+        rgba(255, 255, 255, 0.28) 212deg,
+        rgba(15, 23, 42, 0.06) 248deg,
+        rgba(15, 23, 42, 0.06) 292deg,
+        rgba(255, 255, 255, 0.30) 328deg,
+        rgba(255, 255, 255, 0.96) 360deg
+    );
 }
