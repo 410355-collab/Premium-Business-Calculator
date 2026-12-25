@@ -2734,7 +2734,7 @@
                 const catName = `${getCategoryEmoji(item.category || 'other')} ${getCategoryName(item.category || 'other')}`;
                 const numResult = item.result;
                 const convResult = item.convertedResult !== undefined ? item.convertedResult : '';
-                const taxMode = item.isTaxExcluded ? (I18N[currentLang].taxBadgeEx || "未稅") : (I18N[currentLang].taxBadgeIn || "含稅");
+                const taxMode = item.isTaxExcluded ? (I18N[currentLang].taxBadgeEx || "免稅") : (I18N[currentLang].taxBadgeIn || "含稅");
                 const isForeign = (item.currencyFrom && item.currencyFrom !== 'TWD') && (item.nameForeign && item.nameForeign !== item.formula);
 
                 const rowData = [
@@ -2792,7 +2792,7 @@
                     const catName = `${getCategoryEmoji(item.category || 'other')} ${getCategoryName(item.category || 'other')}`;
                     const numResult = item.result;
                     const convResult = item.convertedResult !== undefined ? item.convertedResult : '';
-                    const taxMode = item.isTaxExcluded ? (I18N[currentLang].taxBadgeEx || "未稅") : (I18N[currentLang].taxBadgeIn || "含稅");
+                    const taxMode = item.isTaxExcluded ? (I18N[currentLang].taxBadgeEx || "免稅") : (I18N[currentLang].taxBadgeIn || "含稅");
                     const isForeign = (item.currencyFrom && item.currencyFrom !== 'TWD') && (item.nameForeign && item.nameForeign !== item.formula);
 
                     const rowData = [
@@ -5066,14 +5066,27 @@
 
         let pressTimer = null;
         let startX = 0, startY = 0;
+        const activePointers = new Set();
+
+        const cancelTimer = () => {
+            if (pressTimer) {
+                clearTimeout(pressTimer);
+                pressTimer = null;
+            }
+        };
 
         keyboardEl.addEventListener('pointerdown', (e) => {
+            activePointers.add(e.pointerId);
+            cancelTimer();
+            if (activePointers.size > 1) return; // 多點觸控（同時按兩鍵）不觸發長按選單
+
             const keyBtn = e.target.closest('.key');
             if (!keyBtn) return;
             if (keyBtn.dataset.action === 'backspace') return; // Backspace 專用連續刪除，不觸發鍵盤自訂長按
             if (keyBtn.dataset.action === 'applyTaxAdd' || keyBtn.dataset.action === 'applyTaxSub') {
                 // 長按 +TAX / -TAX 鍵快速設定稅率 (Casio SET Mode)
                 pressTimer = setTimeout(() => {
+                    if (activePointers.size !== 1) return;
                     keyBtn._taxLongPressed = true;
                     keyBtn._suppressSmartTap = true;
                     openQuickTaxModal(currentFrom);
@@ -5084,6 +5097,7 @@
             startY = e.clientY;
 
             pressTimer = setTimeout(() => {
+                if (activePointers.size !== 1) return;
                 triggerVibration(true);
                 const settingsMenu = document.getElementById('settings-menu');
                 if (settingsMenu && !settingsMenu.classList.contains('show')) {
@@ -5095,19 +5109,19 @@
             }, 550);
         });
 
-        const cancelTimer = () => {
-            if (pressTimer) {
-                clearTimeout(pressTimer);
-                pressTimer = null;
-            }
-        };
-
         keyboardEl.addEventListener('pointermove', (e) => {
             if (pressTimer && Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
                 cancelTimer();
             }
         });
+        const releasePointer = (e) => {
+            activePointers.delete(e.pointerId);
+            cancelTimer();
+        };
+        window.addEventListener('pointerup', releasePointer, true);
+        window.addEventListener('pointercancel', releasePointer, true);
         keyboardEl.addEventListener('pointerup', (e) => {
+            activePointers.delete(e.pointerId);
             cancelTimer();
             const keyBtn = e.target.closest('.key');
             if (keyBtn && (keyBtn._taxLongPressed || keyBtn._suppressSmartTap)) {
@@ -5119,6 +5133,7 @@
             }
         }, true);
         keyboardEl.addEventListener('pointercancel', (e) => {
+            activePointers.delete(e.pointerId);
             cancelTimer();
             const keyBtn = e.target.closest('.key');
             if (keyBtn) {
@@ -5512,8 +5527,8 @@
                 layout: ['clear', 'backspace', 'percent', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'tax_plus', 'num_0', 'dot', 'equal']
             },
             'travel': {
-                grid: '4x6',
-                layout: ['travel_to_twd', 'travel_tip_10', 'travel_split_n', 'percent', 'clear', 'backspace', 'paren', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'double_zero', 'num_0', 'dot', 'equal']
+                grid: '4x5',
+                layout: ['clear', 'backspace', 'percent', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'paren', 'num_0', 'dot', 'equal']
             },
             'math': {
                 grid: '5x8',
@@ -8014,8 +8029,8 @@
                     layout: ['clear', 'backspace', 'percent', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'tax_plus', 'num_0', 'dot', 'equal']
                 },
                 travel: {
-                    grid: '4x6',
-                    layout: ['travel_to_twd', 'travel_tip_10', 'travel_split_n', 'percent', 'clear', 'backspace', 'paren', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'double_zero', 'num_0', 'dot', 'equal']
+                    grid: '4x5',
+                    layout: ['clear', 'backspace', 'percent', 'divide', 'num_7', 'num_8', 'num_9', 'multiply', 'num_4', 'num_5', 'num_6', 'subtract', 'num_1', 'num_2', 'num_3', 'add', 'paren', 'num_0', 'dot', 'equal']
                 },
                 math: {
                     grid: '5x8',
