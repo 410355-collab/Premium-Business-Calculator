@@ -689,10 +689,9 @@
                 }
 
                 // 繪製等值線 / 邊界線 (d = 0)
+                // 嚴格不等式 (>, <) 採網格相位虛線（避免 Canvas setLineDash 於每段 moveTo 重置成實線）；>= / <= 採實線
                 ctx.save();
-                if (evaluator.isInequality && evaluator.strict) {
-                    ctx.setLineDash([5, 5]);
-                }
+                ctx.setLineDash([]);
                 ctx.beginPath();
                 for (let py = 0; py < height; py += cell) {
                     const y1 = screenToWorldY(py, height);
@@ -714,8 +713,11 @@
                         if ((v01 > 0) !== (v11 > 0)) pts.push([px + cell * (v01 / (v01 - v11)), py + cell]);
                         if ((v00 > 0) !== (v01 > 0)) pts.push([px, py + cell * (v00 / (v00 - v01))]);
                         if (pts.length >= 2) {
-                            ctx.moveTo(pts[0][0], pts[0][1]);
-                            ctx.lineTo(pts[1][0], pts[1][1]);
+                            const isDashedSkip = evaluator.isInequality && evaluator.strict && ((Math.floor(px / cell) + Math.floor(py / cell)) % 3 === 2);
+                            if (!isDashedSkip) {
+                                ctx.moveTo(pts[0][0], pts[0][1]);
+                                ctx.lineTo(pts[1][0], pts[1][1]);
+                            }
                         }
                     }
                 }
@@ -2235,7 +2237,7 @@
             { t: 'e', cls: 'sci', fn: () => handleCalculatorKey('inputConstant', 'e') },
             { t: '0', fn: () => handleCalculatorKey('inputNum', '0') },
             { t: '.', fn: () => handleCalculatorKey('inputNum', '.') },
-            { t: '=', cls: 'operator', fn: () => insertRawGraphText('=') },
+            { t: '=', cls: 'equal', fn: () => insertRawGraphText('=') },
             { t: '+', cls: 'operator', fn: () => handleCalculatorKey('inputOperator', '+') },
             { t: '<', cls: 'operator', fn: () => insertRawGraphText('<') },
             { t: '>', cls: 'operator', fn: () => insertRawGraphText('>') }
