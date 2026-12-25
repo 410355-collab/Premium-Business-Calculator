@@ -490,7 +490,7 @@
             insertFormula: "帶入計算算式",
             deleteResult: "刪除紀錄",
             taxBadgeIn: "含稅",
-            taxBadgeEx: "未稅",
+            taxBadgeEx: "免稅",
             toastKeyboardReset: "鍵盤已恢復預設",
             toastKeyRemoved: "按鍵已移至庫存",
             toastExceedsLimit: "已達 20 鍵上限",
