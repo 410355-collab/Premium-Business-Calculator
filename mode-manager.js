@@ -41,6 +41,21 @@
 
     let currentMode = loadSavedMode();
     let isPopoverOpen = false;
+    let pillCollapseTimer = null;
+
+    function schedulePillCollapse(ms = 3000) {
+        const pillEl = document.getElementById('mode-switcher-pill');
+        if (!pillEl) return;
+        clearTimeout(pillCollapseTimer);
+        pillEl.classList.remove('is-compact');
+        if (window.innerWidth <= 520 && !isPopoverOpen) {
+            pillCollapseTimer = setTimeout(() => {
+                if (!isPopoverOpen && window.innerWidth <= 520) {
+                    pillEl.classList.add('is-compact');
+                }
+            }, ms);
+        }
+    }
 
     function loadSavedMode() {
         try {
@@ -184,6 +199,8 @@
             showToast(toastTpl.replace('{mode}', modeName));
         }
 
+        schedulePillCollapse(3000);
+
         window.dispatchEvent(new CustomEvent('bCalc:modeChanged', {
             detail: {
                 mode: currentMode,
@@ -269,6 +286,15 @@
                 trackingId = null;
             }, { passive: true });
         }
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 520) {
+                const pillEl = document.getElementById('mode-switcher-pill');
+                if (pillEl) pillEl.classList.remove('is-compact');
+                clearTimeout(pillCollapseTimer);
+            } else {
+                schedulePillCollapse(3000);
+            }
+        }, { passive: true });
     }
 
     function init() {
